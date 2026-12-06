@@ -135,7 +135,7 @@ def main():
         if f["surriscaldato"]:
             dati["surriscaldato"] = surriscaldato(nome, f["t_min_c"], f["t_max_c"])
         percorso = CARTELLA / f["file"]
-        percorso.write_text(json.dumps(dati, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        percorso.write_text(json.dumps(dati, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
         print(f"scritto {percorso.name}: {percorso.stat().st_size / 1024:.0f} KiB")
 
 
