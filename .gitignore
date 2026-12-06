@@ -1,0 +1,8 @@
+# Ambiente virtuale Python (per gli script in tools/)
+.venv/
+__pycache__/
+
+# Editor e sistema operativo
+.vscode/
+Thumbs.db
+.DS_Store
