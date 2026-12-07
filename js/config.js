@@ -2,8 +2,8 @@
 // Unità SI in tutto il file: K (anche le differenze di temperatura), Pa, W, J, J/K, W/K, s.
 // Ogni parametro dice da dove viene:
 //   - fonte: link a una fonte gratuita online, oppure
-//   - esempio: true = "valore scelto per l'esempio", con l'issue GitHub aperta per trovare una fonte.
-// Il sito mostra la dicitura "valore scelto per l'esempio" accanto ai valori con esempio: true.
+//   - esempio: true = "valore di esempio", con l'issue GitHub aperta per trovare una fonte.
+// Il sito mostra la dicitura "valore di esempio" accanto ai valori con esempio: true.
 // I valori del ciclo (ΔT, surriscaldamento, sottoraffreddamento, rendimento) devono coincidere
 // con quelli di tools/calcola_cicli.py (i test lo controllano).
 

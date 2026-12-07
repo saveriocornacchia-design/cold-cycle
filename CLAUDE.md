@@ -118,9 +118,10 @@ Temperatura dell'ambiente controllato (bilancio di energia, niente timer fissi):
 - Solo fonti **consultabili gratis online**: NIST WebBook, documentazione CoolProp,
   EUR-Lex, articoli e pagine ad accesso libero.
   Niente ASHRAE Handbook né testi a pagamento.
-- Un valore senza fonte gratuita è un **"valore scelto per l'esempio"**: in `js/config.js` ha
+- Un valore senza fonte gratuita è un **"valore di esempio"**: in `js/config.js` ha
   `esempio: true` e il link a un'issue aperta (etichetta `valore-da-verificare`), e nel sito
-  compare con la dicitura "valore scelto per l'esempio".
+  compare con la dicitura "valore di esempio" (i numeri delle issue restano nelle issue,
+  non compaiono nel sito).
 - I numeri della documentazione non si scrivono a memoria: si verificano sulla fonte
   (es. NCBI E-utilities per gli abstract PubMed) prima di salvarli.
 
@@ -141,8 +142,9 @@ Temperatura dell'ambiente controllato (bilancio di energia, niente timer fissi):
   - dove si trova in casa (es. "dietro il frigo, in basso");
   - i valori del momento: pressione, temperatura, stato (liquido/vapore/misto).
 - Glossario dei termini nel sito.
-- Accanto a ogni COP il sito scrive "COP del solo circuito, senza ventole"
-  (non è confrontabile con SEER/SCOP delle etichette, che sono medie stagionali con le ventole).
+- Ogni COP compare come "Calore spostato per ogni unità di corrente (COP)", con il
+  suggerimento "solo circuito, senza ventole" (non è confrontabile con SEER/SCOP delle
+  etichette, che sono medie stagionali con le ventole).
 - I testi approvati per il sito stanno in `contenuti/` (scena Everest, glossario, legenda).
 - Testi del sito e commenti nel codice in **italiano**.
 
@@ -259,5 +261,8 @@ Se una misura dei 60 fps non regge: fermarsi e proporre le riduzioni prima di an
 - Se un test fallisce, prima di modificarlo fermati e spiegami perché il test sarebbe
   sbagliato e il codice giusto. Modifica il test solo dopo il mio ok.
 - Lavoro a fasi: alla fine di ogni fase fermarsi e aspettare "avanti".
+- Appena esiste una prima versione visibile (index.html in Fase 4, primo modello 3D in
+  Fase 5), avviare il server locale e comunicare l'indirizzo, così l'utente la guarda
+  mentre il lavoro continua.
 - Testi importanti (CLAUDE.md, dati, valori, testi del sito) si mostrano per intero
   e si salvano solo dopo approvazione.
