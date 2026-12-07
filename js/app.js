@@ -12,6 +12,7 @@ import { creaScenaEverest } from './vista/scena-everest.js';
 import { sezioni, inHtml, inLinea, vociGlossario } from './vista/markdown.js';
 import { svgSimbolo } from './vista/simboli.js';
 import { testi } from './vista/testi.js';
+import { creaVista3dFrigo } from './vista3d/frigo3d.js';
 
 const v = (p) => p.valore;
 const $ = (s) => document.querySelector(s);
@@ -136,14 +137,27 @@ function avviaFrigo(fluido) {
     if (b) pannello.apri(frigorifero, b.dataset.id, b);
   });
 
+  // Vista 3D: three.js da CDN. Se non si carica, la pagina continua senza 3D
+  // (lo schema 2D di riserva arriva in Fase 7).
+  let vista3d = null;
+  Promise.all([import('three'), import('three/addons/controls/OrbitControls.js')])
+    .then(([THREE, { OrbitControls }]) => {
+      vista3d = creaVista3dFrigo({ contenitore: $('#vista3d'), THREE, OrbitControls, impianto: frigorifero, config });
+    })
+    .catch((errore) => {
+      console.error('three.js non caricato:', errore);
+      $('#vista3d').hidden = true;
+    });
+
   // Simulazione e loop unico
   let sim = creaFrigorifero(cfg, fluido);
   const scrivi = scrittore();
   const loop = creaLoop({
     config,
     passo: (dt) => { sim = passoFrigorifero(sim, ingressi(), dt); },
-    disegna: () => {
+    disegna: (info) => {
       const m = modelloVista(frigorifero, sim, ingressi(), config);
+      vista3d?.disegna(m, info);
       scrivi('#frigo-stato', testi.statoFrigo[m.stato]);
       scrivi('#v-freezer', formattaTemperatura(m.ambiente.Tcella, cv));
       scrivi('#v-bassa', `${formattaPressione(m.pBassa, cv)} assoluti`);

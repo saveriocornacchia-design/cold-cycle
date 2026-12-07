@@ -151,6 +151,19 @@ export const config = {
     decimaliPressione: par(2, '1', 'Pressioni in bar con due decimali.', { fonte: null, esempio: false }),
   },
 
+  // --- Vista 3D: scelte di presentazione (non valori fisici) ---
+  vista3d: {
+    // three.js da CDN, versione fissata (CLAUDE.md, "Viste"): vedi l'importmap in index.html.
+    versioneThree: '0.187.0',
+    // Mobile del frigo combinato: le stesse misure del commento in js/impianto.js.
+    mobileLarghezza: par(0.60, 'm', 'Larghezza tipica di un combinato da libera installazione.', { fonte: null, esempio: false }),
+    mobileProfondita: par(0.65, 'm', 'Profondità tipica di un combinato da libera installazione.', { fonte: null, esempio: false }),
+    mobileAltezza: par(1.85, 'm', 'Altezza tipica di un combinato da libera installazione.', { fonte: null, esempio: false }),
+    altezzaFreezer: par(0.75, 'm', 'Il freezer occupa la parte bassa, fino a 0,75 m.', { fonte: null, esempio: false }),
+    diametroTubo: par(0.012, 'm', 'Tubi disegnati un po\' più grossi del vero (circa 6 mm), per vederli bene.', { fonte: null, esempio: false }),
+    angoloCamera: par(40, '°', 'Apertura verticale della telecamera: poca distorsione prospettica.', { fonte: null, esempio: false }),
+  },
+
   // --- Scena Everest (testo approvato: contenuti/scena-everest.md) ---
   // Formula della quota (atmosfera standard): p = p0 · (1 − L · h / T0)^n
   // U.S. Standard Atmosphere 1976, NASA: https://ntrs.nasa.gov/citations/19770009539

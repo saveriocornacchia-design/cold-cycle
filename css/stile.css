@@ -73,6 +73,8 @@ output { font-weight: 600; font-variant-numeric: tabular-nums; }
 .everest-grafico .pallino { fill: var(--caldo); stroke: #fff; stroke-width: 2; }
 
 /* --- frigorifero --- */
+.vista3d { height: min(70vh, 34rem); border: 1px solid var(--bordo); border-radius: var(--raggio); overflow: hidden; margin: 1rem 0; background: #f2f4f7; touch-action: none; }
+.vista3d canvas { display: block; width: 100%; height: 100%; }
 .frigo-comandi { display: grid; gap: .75rem; }
 .frigo-comandi .slider label { display: block; font-weight: 600; }
 .interruttore { font-weight: 600; }
