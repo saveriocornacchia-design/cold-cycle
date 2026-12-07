@@ -21,6 +21,9 @@ Più l'aria spinge, più l'acqua deve essere calda per riuscirci.
 
 In montagna sopra di te c'è meno aria, quindi la pressione è più bassa. L'acqua bolle prima.
 
+Nella pentola a pressione succede il contrario: l'acqua bolle a 120 °C. Non bolle prima:
+diventa più calda, e per questo cuoce più in fretta.
+
 **Prova tu:** muovi lo slider della pressione e guarda la temperatura di ebollizione.
 
 ## Tabella dello slider

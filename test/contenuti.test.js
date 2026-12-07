@@ -54,3 +54,9 @@ test('scena Everest: isobutano a circa −12 °C a pressione atmosferica, −26 
   const f = config.frigorifero;
   assert.equal(f.setPoint.valore - f.dtEvap.valore - K0, -26);
 });
+
+test('scena Everest: nella pentola a pressione l\'acqua bolle a circa 120 °C', () => {
+  assert.match(everest, /Nella pentola a pressione succede il contrario: l'acqua bolle a 120 °C\./);
+  const pentola = luoghiEverest(config, acqua).find((l) => l.id === 'pentola');
+  assert.equal(Math.round(pentola.T - K0), 120);
+});

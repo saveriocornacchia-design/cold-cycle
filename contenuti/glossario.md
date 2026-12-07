@@ -23,8 +23,9 @@ e in una pagina "Glossario".
 - **Termostato**: il "controllore" che accende e spegne il compressore guardando la temperatura.
 - **Isteresi**: il termostato spegne sotto una soglia e riaccende sopra un'altra, un po' più alta.
   Così il compressore non si accende e spegne ogni secondo.
-- **Inverter**: un compressore che può girare più piano o più veloce. Invece di accendersi e spegnersi,
-  regola la sua potenza (nello split, tra il 30 % e il 100 %).
+- **Inverter**: un compressore che può girare più piano o più veloce. Invece di accendersi e spegnersi
+  di continuo, regola la sua potenza (nello split, tra il 30 % e il 100 %). Si ferma solo quando
+  anche al minimo raffredderebbe o scalderebbe troppo.
 - **Capillare**: il tubicino sottilissimo che nel frigo fa da valvola di laminazione.
 - **Valvola di laminazione**: un passaggio strettissimo dove la pressione del refrigerante crolla e il refrigerante si raffredda.
 - **Valvola a 4 vie**: la valvola che inverte il percorso del refrigerante: così lo split raffredda d'estate e scalda d'inverno.
