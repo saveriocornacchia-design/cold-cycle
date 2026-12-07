@@ -16,7 +16,9 @@ Ogni nuova sezione deve servire ad almeno uno di questi obiettivi.
 ## Contenuti
 1. Scena iniziale "Perché l'acqua bolle a 70 °C sull'Everest": slider della pressione,
    temperatura di ebollizione che cambia.
-2. Frigorifero: compressore, condensatore, valvola di laminazione, evaporatore.
+2. Frigorifero **combinato no-frost con freezer in basso** (il tipo più venduto in Europa):
+   compressore, condensatore, valvola di laminazione (tubo capillare), evaporatore
+   dietro la parete posteriore del freezer, con ventola.
    Refrigerante animato nei tubi, colore dal blu (freddo) al rosso (caldo),
    bolle = vapore, gocce = liquido. Scheda per ogni componente.
 3. Comandi: compressore acceso/spento, temperatura della stanza, porta del frigo aperta;
@@ -66,13 +68,16 @@ Regola generale:
 
 | Apparecchio / modalità       | Lato freddo (evaporatore) | Lato caldo (condensatore) |
 |------------------------------|---------------------------|---------------------------|
-| Frigorifero                  | cella del frigo           | stanza                    |
+| Frigorifero                  | cella del freezer         | stanza                    |
 | Condizionatore (estate)      | stanza                    | esterno                   |
 | Pompa di calore (inverno)    | esterno                   | stanza                    |
 
 Temperatura dell'ambiente controllato (bilancio di energia, niente timer fissi):
 - Frigo: C · dT_cella/dt = Q_entrante(T stanza, porta aperta) − Q_frigorifero
-  (Q_frigorifero solo con compressore acceso).
+  (Q_frigorifero solo con compressore acceso). La cella simulata è il freezer (−18 °C).
+- UA e potenza del frigo sono tarati su combinati reali a R-600a presi da **EPREL**
+  (banca dati UE delle etichette energetiche, https://eprel.ec.europa.eu/), calcolo in
+  `dati/taratura-eprel.md`: P = E_annua / 8760 h, Q = P · COP, UA = Q / (T_prova − T_freezer).
 - Condizionatore e pompa di calore: stessa logica per la stanza, con
   Q_entrante che dipende dalla temperatura esterna.
 - Il termostato con isteresi legge questa temperatura calcolata.
@@ -82,10 +87,15 @@ Temperatura dell'ambiente controllato (bilancio di energia, niente timer fissi):
   ognuna con unità, motivazione e fonte.
 
 ### Macchina a stati
-- Stati: `spento`, `avvio`, `compressore_on`, `pausa_termostato`.
-- Modalità (solo pompa di calore): `estate`, `inverno`.
-- Il termostato usa un'isteresi: si spegne sotto una soglia, si riaccende sopra un'altra.
-  Le transizioni dipendono dalla temperatura calcolata, non da timer fissi.
+- **Frigo, on/off con isteresi**: `spento`, `avvio`, `compressore_on`, `pausa_termostato`.
+  Il termostato si spegne sotto una soglia e si riaccende sopra un'altra.
+- **Split, inverter (modulante)**: `spento`, `avvio`, `regime`.
+  Potenza = P_nom · limita(K · |T_stanza − set-point|, 30 %, 100 %), con K in `js/config.js`.
+- Modalità (solo split): `estate`, `inverno`.
+- L'avvio finisce quando la T di evaporazione arriva vicino al suo obiettivo.
+  Tutte le transizioni dipendono dalla temperatura calcolata, mai da timer fissi.
+- A compressore fermo il refrigerante migra verso il punto più freddo:
+  la pressione diventa quella di saturazione alla temperatura del lato freddo.
 
 ### Fonti
 - **Ogni valore numerico ha una fonte con link**, nel codice (commento) e,
@@ -93,6 +103,11 @@ Temperatura dell'ambiente controllato (bilancio di energia, niente timer fissi):
 - Solo fonti **consultabili gratis online**: NIST WebBook, documentazione CoolProp,
   EUR-Lex, articoli e pagine ad accesso libero.
   Niente ASHRAE Handbook né testi a pagamento.
+- Un valore senza fonte gratuita è un **"valore scelto per l'esempio"**: in `js/config.js` ha
+  `esempio: true` e il link a un'issue aperta (etichetta `valore-da-verificare`), e nel sito
+  compare con la dicitura "valore scelto per l'esempio".
+- I numeri della documentazione non si scrivono a memoria: si verificano sulla fonte
+  (es. NCBI E-utilities per gli abstract PubMed) prima di salvarli.
 
 ## Regole didattiche
 - Frasi brevi. Ogni termine tecnico è spiegato la prima volta che compare.
@@ -108,6 +123,9 @@ Temperatura dell'ambiente controllato (bilancio di energia, niente timer fissi):
   - dove si trova in casa (es. "dietro il frigo, in basso");
   - i valori del momento: pressione, temperatura, stato (liquido/vapore/misto).
 - Glossario dei termini nel sito.
+- Accanto a ogni COP il sito scrive "COP del solo circuito, senza ventole"
+  (non è confrontabile con SEER/SCOP delle etichette, che sono medie stagionali con le ventole).
+- I testi approvati per il sito stanno in `contenuti/` (scena Everest, glossario, legenda).
 - Testi del sito e commenti nel codice in **italiano**.
 
 ## Vincoli tecnici
@@ -144,7 +162,11 @@ js/
   vista2d/              generazione SVG e animazione
   vista3d/              (fase 3D)
 dati/tabelle/           JSON generati con CoolProp (committati)
-tools/                  script Python di sviluppo
+dati/verifica-nist.md   confronto tabelle ↔ NIST (con punti-nist.json per i test)
+dati/cicli-riferimento.json   4 punti dei cicli calcolati con CoolProp (per i test)
+dati/taratura-eprel.md  taratura di UA e potenza del frigo
+contenuti/              testi approvati per il sito
+tools/                  script Python di sviluppo (requirements.txt con le versioni)
 test/                   test con node --test
 ```
 
@@ -152,8 +174,11 @@ test/                   test con node --test
 - Server locale: `python -m http.server 8000 --bind 127.0.0.1`,
   poi apri http://127.0.0.1:8000/
 - Test: `node --test`
-- Tabelle (solo se servono di nuovo): ambiente virtuale in `.venv/`,
-  `python tools/genera_tabelle.py`
+- Script Python (solo se servono di nuovo): `python -m venv .venv`, poi
+  `.venv\Scripts\python -m pip install -r tools\requirements.txt`, poi
+  `.venv\Scripts\python tools\genera_tabelle.py` (tabelle),
+  `tools\verifica_nist.py` (verifica NIST), `tools\calcola_cicli.py` (cicli di riferimento).
+- Gli script Python scrivono i file con fine riga LF (`newline="\n"`).
 
 ## Test (node --test, senza dipendenze)
 - Coerenza con la saturazione nelle zone bifase.
@@ -161,7 +186,9 @@ test/                   test con node --test
 - Ogni tubo collega componenti esistenti.
 - Tabelle interpolate contro i punti NIST: entro 0,1 K e 0,5 %.
 - Bilancio energetico: Q_condensatore = Q_evaporatore + W_compressore entro 1 %.
-- COP (coefficiente di prestazione) in un intervallo plausibile, con fonte gratuita.
+- COP (coefficiente di prestazione): 1 < COP < COP di Carnot (limite fisico).
+- Ogni parametro di `js/config.js` ha unità, motivazione e fonte, oppure `esempio: true` con issue.
+- I parametri del ciclo in `js/config.js` coincidono con quelli di `tools/calcola_cicli.py`.
 
 ## Workflow git
 - Un ramo per fase (`fase-N-descrizione`), commit piccoli, push dopo ogni commit.
