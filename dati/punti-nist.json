@@ -1,0 +1,58 @@
+{
+ "tolleranza_T_K": 0.1,
+ "tolleranza_p_percento": 0.5,
+ "unita": {
+  "T": "K",
+  "p": "Pa"
+ },
+ "punti": [
+  {
+   "tabella": "R600a.json",
+   "fonte": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C75285&Type=SatT&Digits=6&RefState=DEF&TUnit=C&PUnit=bar&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=uPa*s&STUnit=N%2Fm",
+   "T": 246.5568,
+   "p": 54435.0
+  },
+  {
+   "tabella": "R600a.json",
+   "fonte": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C75285&Type=SatT&Digits=6&RefState=DEF&TUnit=C&PUnit=bar&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=uPa*s&STUnit=N%2Fm",
+   "T": 273.2041,
+   "p": 157257.0
+  },
+  {
+   "tabella": "R600a.json",
+   "fonte": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C75285&Type=SatT&Digits=6&RefState=DEF&TUnit=C&PUnit=bar&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=uPa*s&STUnit=N%2Fm",
+   "T": 313.2249,
+   "p": 532253.0
+  },
+  {
+   "tabella": "R32.json",
+   "fonte": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C75105&Type=SatT&Digits=6&RefState=DEF&TUnit=C&PUnit=bar&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=uPa*s&STUnit=N%2Fm",
+   "T": 270.3273,
+   "p": 742065.0
+  },
+  {
+   "tabella": "R32.json",
+   "fonte": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C75105&Type=SatT&Digits=6&RefState=DEF&TUnit=C&PUnit=bar&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=uPa*s&STUnit=N%2Fm",
+   "T": 283.1911,
+   "p": 1108260.0
+  },
+  {
+   "tabella": "R32.json",
+   "fonte": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C75105&Type=SatT&Digits=6&RefState=DEF&TUnit=C&PUnit=bar&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=uPa*s&STUnit=N%2Fm",
+   "T": 318.1482,
+   "p": 2794660.0
+  },
+  {
+   "tabella": "acqua.json",
+   "fonte": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=SatT&Digits=6&RefState=DEF&TUnit=C&PUnit=bar&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=uPa*s&STUnit=N%2Fm",
+   "T": 347.3902,
+   "p": 37384.8
+  },
+  {
+   "tabella": "acqua.json",
+   "fonte": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=SatT&Digits=6&RefState=DEF&TUnit=C&PUnit=bar&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=uPa*s&STUnit=N%2Fm",
+   "T": 375.681,
+   "p": 110929.0
+  }
+ ]
+}

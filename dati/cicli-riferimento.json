@@ -1,0 +1,182 @@
+{
+ "descrizione": "Cicli di riferimento calcolati con CoolProp; COP del solo circuito, senza ventole.",
+ "generato_con": "CoolProp 8.1.0",
+ "data_generazione": "2026-12-06",
+ "unita": {
+  "T": "K",
+  "p": "Pa",
+  "h": "J/kg",
+  "s": "J/(kg·K)",
+  "q, w": "J/kg"
+ },
+ "cicli": {
+  "frigo": {
+   "parametri": {
+    "fluido": "IsoButane",
+    "T_freddo_C": -18,
+    "T_caldo_C": 25,
+    "dT_evap": 8,
+    "dT_cond": 15,
+    "surriscaldamento": 5,
+    "sottoraffreddamento": 3,
+    "eta": 0.6
+   },
+   "T_evaporazione": 247.15,
+   "T_condensazione": 313.15,
+   "p_bassa": 55895.4,
+   "p_alta": 531207.9,
+   "punti": {
+    "1": {
+     "T": 252.15,
+     "p": 55895.4,
+     "h": 527042.4,
+     "s": 2335.202,
+     "stato": "vapore surriscaldato"
+    },
+    "2": {
+     "T": 344.513,
+     "p": 531207.9,
+     "h": 669047.4,
+     "s": 2507.401,
+     "stato": "vapore surriscaldato",
+     "T_isentropica": 315.461
+    },
+    "3": {
+     "T": 310.15,
+     "p": 531207.9,
+     "h": 288709.8,
+     "s": 1301.973,
+     "stato": "liquido sottoraffreddato"
+    },
+    "4": {
+     "T": 247.15,
+     "p": 55895.4,
+     "h": 288709.8,
+     "s": 1371.177,
+     "stato": "miscela",
+     "titolo": 0.388
+    }
+   },
+   "q_evap": 238332.6,
+   "w": 142005.0,
+   "q_cond": 380337.6,
+   "errore_bilancio": 0.0,
+   "COP_freddo": 1.678,
+   "COP_caldo": 2.678,
+   "COP_carnot_freddo": 3.745,
+   "COP_carnot_caldo": 4.745
+  },
+  "estate": {
+   "parametri": {
+    "fluido": "R32",
+    "T_freddo_C": 27,
+    "T_caldo_C": 35,
+    "dT_evap": 17,
+    "dT_cond": 10,
+    "surriscaldamento": 5,
+    "sottoraffreddamento": 3,
+    "eta": 0.7
+   },
+   "T_evaporazione": 283.15,
+   "T_condensazione": 318.15,
+   "p_bassa": 1106905.4,
+   "p_alta": 2794781.0,
+   "punti": {
+    "1": {
+     "T": 288.15,
+     "p": 1106905.4,
+     "h": 523259.1,
+     "s": 2141.561,
+     "stato": "vapore surriscaldato"
+    },
+    "2": {
+     "T": 361.119,
+     "p": 2794781.0,
+     "h": 577250.2,
+     "s": 2187.194,
+     "stato": "vapore surriscaldato",
+     "T_isentropica": 348.966
+    },
+    "3": {
+     "T": 315.15,
+     "p": 2794781.0,
+     "h": 279608.2,
+     "s": 1263.567,
+     "stato": "liquido sottoraffreddato"
+    },
+    "4": {
+     "T": 283.15,
+     "p": 1106905.4,
+     "h": 279608.2,
+     "s": 1281.261,
+     "stato": "miscela",
+     "titolo": 0.207
+    }
+   },
+   "q_evap": 243650.9,
+   "w": 53991.1,
+   "q_cond": 297642.0,
+   "errore_bilancio": 0.0,
+   "COP_freddo": 4.513,
+   "COP_caldo": 5.513,
+   "COP_carnot_freddo": 8.09,
+   "COP_carnot_caldo": 9.09
+  },
+  "inverno": {
+   "parametri": {
+    "fluido": "R32",
+    "T_freddo_C": 7,
+    "T_caldo_C": 20,
+    "dT_evap": 10,
+    "dT_cond": 17,
+    "surriscaldamento": 5,
+    "sottoraffreddamento": 3,
+    "eta": 0.7
+   },
+   "T_evaporazione": 270.15,
+   "T_condensazione": 310.15,
+   "p_bassa": 737768.2,
+   "p_alta": 2301987.5,
+   "punti": {
+    "1": {
+     "T": 275.15,
+     "p": 737768.2,
+     "h": 520630.8,
+     "s": 2187.032,
+     "stato": "vapore surriscaldato"
+    },
+    "2": {
+     "T": 363.957,
+     "p": 2301987.5,
+     "h": 588615.3,
+     "s": 2244.406,
+     "stato": "vapore surriscaldato",
+     "T_isentropica": 347.276
+    },
+    "3": {
+     "T": 307.15,
+     "p": 2301987.5,
+     "h": 263160.4,
+     "s": 1212.46,
+     "stato": "liquido sottoraffreddato"
+    },
+    "4": {
+     "T": 270.15,
+     "p": 737768.2,
+     "h": 263160.4,
+     "s": 1234.166,
+     "stato": "miscela",
+     "titolo": 0.2137
+    }
+   },
+   "q_evap": 257470.4,
+   "w": 67984.5,
+   "q_cond": 325454.9,
+   "errore_bilancio": 0.0,
+   "COP_freddo": 3.787,
+   "COP_caldo": 4.787,
+   "COP_carnot_freddo": 6.754,
+   "COP_carnot_caldo": 7.754
+  }
+ }
+}
