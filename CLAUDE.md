@@ -173,6 +173,7 @@ Temperatura dell'ambiente controllato (bilancio di energia, niente timer fissi):
   nessun modello scaricato.
 - Modalità "raggi X": pannelli del mobile trasparenti, tubi visibili, refrigerante animato
   (blu → rosso con la temperatura, bolle = vapore, gocce = liquido).
+- Bolle e gocce con `InstancedMesh` di three.js (una per le bolle, una per le gocce).
 - Schede: pannello HTML sopra il canvas. Per la tastiera, una fila di pulsanti
   (uno per componente, nell'ordine del ciclo) apre le stesse schede.
 - Legenda visibile anche in 3D.
@@ -216,13 +217,18 @@ test/                   test con node --test
 3. Fisica e macchine a stati (fatta)
 4. Guscio della pagina e scena Everest: index.html, layout, loop unico, pannello schede,
    legenda, glossario, scena Everest; `modello-vista.js` con test.
+   Attivazione di GitHub Pages, per provare il sito sul telefono dalla prima pagina.
 5. 3D frigo: modello a primitive, rotazione, raggi X, refrigerante animato, schede ed
    etichette, comandi (compressore, stanza, porta), "in avvio" al posto del COP.
+   A fine fase: misura dei 60 fps (Chrome DevTools, CPU throttling 4x).
 6. 3D split: unità interna ed esterna, valvola a 4 vie, estate/inverno, temperatura esterna.
+   A fine fase: misura dei 60 fps (Chrome DevTools, CPU throttling 4x).
 7. Schema 2D: SVG generato, pulsante 3D/schema, fallback automatico, misura dei 60 fps.
 8. Modalità avanzata: diagramma p-h con campana calcolata e ciclo in tempo reale.
 9. Sbrinamento della pompa di calore (#7), in 3D e nello schema.
 10. Tre domande di verifica, revisione dei testi, accessibilità, prestazioni finali.
+
+Se una misura dei 60 fps non regge: fermarsi e proporre le riduzioni prima di andare avanti.
 
 ## Comandi
 - Server locale: `python -m http.server 8000 --bind 127.0.0.1`,
