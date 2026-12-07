@@ -68,7 +68,7 @@ test('split: ΔT delle batterie e rendimento coincidono con tools/calcola_cicli.
 test('split inverter: potenza minima tra 0 e 1, guadagno positivo', () => {
   assert.ok(config.split.potenzaMinima.valore > 0 && config.split.potenzaMinima.valore < 1);
   assert.ok(config.split.guadagno.valore > 0);
-  assert.deepEqual(config.split.stati, ['spento', 'avvio', 'regime']);
+  assert.deepEqual(config.split.stati, ['spento', 'avvio', 'regime', 'pausa_termostato']);
   assert.deepEqual(config.frigorifero.stati, ['spento', 'avvio', 'compressore_on', 'pausa_termostato']);
 });
 
