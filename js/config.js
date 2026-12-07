@@ -111,6 +111,30 @@ export const config = {
     sogliaFineAvvio: par(0.5, 'K', 'Come nel frigo.', esempio(4)),
   },
 
+  // --- Vista: come si mostrano i valori (scelte di presentazione, non valori fisici) ---
+  vista: {
+    // Scala dei colori del refrigerante: blu alla T minima, rosso alla T massima.
+    // Fuori scala il colore resta blu pieno o rosso pieno.
+    scalaTMin: par(K0 - 30, 'K', 'Sotto la T più fredda dei cicli: evaporazione del frigo a −26 °C, della pompa di calore a −20 °C con −10 °C fuori.', { fonte: null, esempio: false }),
+    scalaTMax: par(K0 + 100, 'K', 'Sopra la T più calda dei cicli: uscita del compressore d\'inverno a 90,8 °C (dati/cicli-riferimento.json).', { fonte: null, esempio: false }),
+    // Colori della scala (sRGB), interpolati nello spazio OKLab (passaggi di colore uniformi
+    // all'occhio): https://bottosson.github.io/posts/oklab/
+    // Blu → viola → rosso: non passa dal verde e dal giallo, che non dicono "caldo" o "freddo".
+    coloriScala: ['#1d4ed8', '#7e22ce', '#dc2626'],
+
+    // Simulazione in tempo reale
+    passoMassimo: par(1, 's', 'Passo massimo della simulazione (tempo reale): molto più piccolo di τ = 60 s.', { fonte: null, esempio: false }),
+    saltoMassimo: par(6, 's', 'Dopo una pausa (scheda del browser in background) la simulazione avanza al massimo di 6 s reali, non di minuti.', { fonte: null, esempio: false }),
+
+    // Scena Everest: limiti dello slider, dentro la tabella dell'acqua (0,12–2,70 bar)
+    everestPMin: par(0.15e5, 'Pa', 'Sotto la pressione dell\'Everest (0,314 bar).', { fonte: null, esempio: false }),
+    everestPMax: par(2.5e5, 'Pa', 'Sopra la pentola a pressione (2,0 bar).', { fonte: null, esempio: false }),
+
+    // Cifre decimali a video (come nella tabella approvata della scena Everest)
+    decimaliTemperatura: par(1, '1', 'Temperature in °C con un decimale.', { fonte: null, esempio: false }),
+    decimaliPressione: par(2, '1', 'Pressioni in bar con due decimali.', { fonte: null, esempio: false }),
+  },
+
   // Testo mostrato accanto a ogni COP nel sito.
   testoCop: 'COP del solo circuito, senza ventole',
 };

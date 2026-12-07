@@ -32,9 +32,12 @@ test('ogni parametro ha valore numerico, unità, motivazione e provenienza', () 
 });
 
 test('le temperature assolute sono in kelvin (plausibili per l\'ambiente)', () => {
+  // Scopre le temperature scritte per errore in °C. Ambiente (frigo, split): 230–330 K.
+  // Vista: 200–400 K, perché la scala dei colori deve superare la T di uscita del compressore (~91 °C).
   for (const [nome, p] of parametri(config)) {
     if (p.unita === 'K' && p.valore > 100) {
-      assert.ok(p.valore > 230 && p.valore < 330, `${nome}: ${p.valore} K non plausibile`);
+      const [min, max] = nome.startsWith('vista.') ? [200, 400] : [230, 330];
+      assert.ok(p.valore > min && p.valore < max, `${nome}: ${p.valore} K non plausibile`);
     }
   }
 });
