@@ -264,5 +264,7 @@ Se una misura dei 60 fps non regge: fermarsi e proporre le riduzioni prima di an
 - Appena esiste una prima versione visibile (index.html in Fase 4, primo modello 3D in
   Fase 5), avviare il server locale e comunicare l'indirizzo, così l'utente la guarda
   mentre il lavoro continua.
+- Il ramo di una fase si apre da `main` solo dopo il merge della PR della fase precedente
+  (con il merge squash, un ramo aperto prima va in conflitto).
 - Testi importanti (CLAUDE.md, dati, valori, testi del sito) si mostrano per intero
   e si salvano solo dopo approvazione.
