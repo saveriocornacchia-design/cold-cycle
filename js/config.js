@@ -162,6 +162,11 @@ export const config = {
     altezzaFreezer: par(0.75, 'm', 'Il freezer occupa la parte bassa, fino a 0,75 m.', { fonte: null, esempio: false }),
     diametroTubo: par(0.012, 'm', 'Tubi disegnati un po\' più grossi del vero (circa 6 mm), per vederli bene.', { fonte: null, esempio: false }),
     angoloCamera: par(40, '°', 'Apertura verticale della telecamera: poca distorsione prospettica.', { fonte: null, esempio: false }),
+    // Movimento sullo schermo (scelte di presentazione: il refrigerante vero corre molto più veloce)
+    velocitaFlusso: par(0.15, 'm/s', 'Bolle e gocce avanzano di 15 cm al secondo: abbastanza lente da seguirle con gli occhi.', { fonte: null, esempio: false }),
+    distanzaSegni: par(0.035, 'm', 'Una bolla o una goccia ogni 3,5 cm di tubo: si vedono bene senza affollare.', { fonte: null, esempio: false }),
+    grandezzaSegni: par(1.4, '1', 'Raggio di bolle e gocce rispetto al raggio del tubo: escono un po\' dal tubo e si vedono.', { fonte: null, esempio: false }),
+    velocitaVentola: par(12, 'rad/s', 'Circa 2 giri al secondo sullo schermo: si vede che gira.', { fonte: null, esempio: false }),
   },
 
   // --- Scena Everest (testo approvato: contenuti/scena-everest.md) ---

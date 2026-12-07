@@ -48,9 +48,16 @@
 
     <section id="frigorifero" aria-labelledby="frigo-titolo">
       <h2 id="frigo-titolo">Dentro il frigorifero</h2>
-      <p class="segnaposto">Il modello 3D arriva presto. Intanto puoi accendere il frigo, cambiare la temperatura della cucina e aprire la porta del freezer: i numeri cambiano come in un frigo vero.</p>
+      <p>Puoi accendere il frigo, cambiare la temperatura della cucina e aprire la porta del freezer: i numeri cambiano come in un frigo vero.</p>
 
-      <div id="vista3d" class="vista3d"></div>
+      <div id="vista3d" class="vista3d">
+        <div class="vista3d-comandi">
+          <button type="button" id="v3d-raggix" aria-pressed="true">Raggi X</button>
+          <button type="button" id="v3d-vista">Vista iniziale</button>
+        </div>
+        <div id="v3d-legenda" class="vista3d-legenda"></div>
+      </div>
+      <p class="nota">Trascina per ruotare, usa due dita o la rotella per avvicinarti. Da tastiera: Maiusc + frecce.</p>
 
       <div class="riquadro frigo-comandi">
         <label class="interruttore"><input id="frigo-acceso" type="checkbox" checked> Frigo acceso</label>
