@@ -1,0 +1,105 @@
+// Parametri della simulazione: macchine a stati e modello dinamico.
+// Unità SI in tutto il file: K (anche le differenze di temperatura), Pa, W, J, J/K, W/K, s.
+// Ogni parametro dice da dove viene:
+//   - fonte: link a una fonte gratuita online, oppure
+//   - esempio: true = "valore scelto per l'esempio", con l'issue GitHub aperta per trovare una fonte.
+// Il sito mostra la dicitura "valore scelto per l'esempio" accanto ai valori con esempio: true.
+// I valori del ciclo (ΔT, surriscaldamento, sottoraffreddamento, rendimento) devono coincidere
+// con quelli di tools/calcola_cicli.py (i test lo controllano).
+
+const K0 = 273.15; // 0 °C in kelvin
+
+const ISSUE = 'https://github.com/saveriocornacchia-design/cold-cycle/issues/';
+const REG_206_2012 = 'https://www.legislation.gov.uk/eur/2012/206/annex/II'; // Tabella 2
+const REG_2019_2016 = 'https://www.legislation.gov.uk/eur/2019/2016/annex/IV'; // Allegato IV
+
+/** Crea un parametro con valore, unità e provenienza. */
+function par(valore, unita, motivazione, provenienza) {
+  return { valore, unita, motivazione, ...provenienza };
+}
+const esempio = (n) => ({ fonte: null, esempio: true, issue: ISSUE + n });
+const fonte = (url) => ({ fonte: url, esempio: false });
+
+export const config = {
+  // 1 secondo sullo schermo = 60 secondi reali: senza accelerazione un ciclo del termostato
+  // del frigo durerebbe circa 40 minuti.
+  tempo: {
+    accelerazione: par(60, '1', 'Rende visibili in pochi secondi fenomeni che durano minuti.', { fonte: null, esempio: false }),
+  },
+
+  frigorifero: {
+    refrigerante: 'R600a',
+    // Macchina a stati on/off: spento → avvio → compressore_on ⇄ pausa_termostato
+    stati: ['spento', 'avvio', 'compressore_on', 'pausa_termostato'],
+
+    // --- Ambiente controllato: la cella del freezer ---
+    setPoint: par(K0 - 18, 'K', 'Temperatura di riferimento del freezer a 4 stelle.', fonte(REG_2019_2016)), // verifica colonne: issue 6
+    isteresi: par(1, 'K', 'Il compressore si ferma a −19 °C e riparte a −17 °C: evita accensioni continue.', esempio(4)),
+    tStanzaIniziale: par(K0 + 24, 'K', 'Media delle due prove di consumo a 16 °C e 32 °C.', fonte(REG_2019_2016)),
+    tStanzaMin: par(K0 + 10, 'K', 'Limite basso dello slider (classe climatica SN: 10–32 °C).', fonte(REG_2019_2016)),
+    tStanzaMax: par(K0 + 43, 'K', 'Limite alto dello slider (classe climatica T: 16–43 °C).', fonte(REG_2019_2016)),
+
+    // --- Bilancio della cella: C · dT/dt = UA · (T_stanza − T_cella) − Q_frigorifero ---
+    capacitaTermica: par(30e3, 'J/K', 'Circa 10 kg di cibo congelato più le pareti interne.', esempio(4)),
+    uaPortaChiusa: par(1.0, 'W/K', 'PROVVISORIO: da tarare sui consumi reali EPREL.', esempio(8)),
+    uaPortaAperta: par(10, 'W/K', 'Calore in più che entra con la porta aperta: più di quanto il compressore riesca a togliere.', esempio(4)),
+    potenzaFrigorifera: par(100, 'W', 'PROVVISORIO: calore tolto dalla cella a compressore acceso, da tarare su EPREL.', esempio(8)),
+
+    // --- Ciclo frigorifero (vedi tools/calcola_cicli.py) ---
+    dtEvap: par(8, 'K', 'T evaporazione = T cella − ΔT: il refrigerante deve essere più freddo dell\'aria.', esempio(2)),
+    dtCond: par(15, 'K', 'T condensazione = T stanza + ΔT: il refrigerante deve essere più caldo dell\'aria.', esempio(2)),
+    surriscaldamento: par(5, 'K', 'Il vapore esce dall\'evaporatore un po\' più caldo della sua T di ebollizione.', esempio(3)),
+    sottoraffreddamento: par(3, 'K', 'Il liquido esce dal condensatore un po\' più freddo della sua T di ebollizione.', esempio(3)),
+    rendimentoIsentropico: par(0.6, '1', 'Quanto il compressore reale si avvicina a quello ideale.', esempio(3)),
+
+    // --- Dinamica degli scambiatori: dT/dt = (T_obiettivo − T) / τ ---
+    tau: par(60, 's', 'Le temperature di evaporazione e condensazione si assestano in circa un minuto reale.', esempio(4)),
+    // L'avvio finisce quando T evaporazione è entro questa distanza dal suo obiettivo (nessun timer fisso).
+    sogliaFineAvvio: par(0.5, 'K', 'Criterio per dire che il circuito è "a regime".', esempio(4)),
+    // A compressore fermo il refrigerante migra verso il punto più freddo e lì condensa:
+    // la pressione diventa quella di saturazione alla temperatura del lato freddo.
+  },
+
+  split: {
+    refrigerante: 'R32',
+    // Inverter: la potenza si adatta, non c'è pausa del termostato.
+    stati: ['spento', 'avvio', 'regime'],
+    modalita: ['estate', 'inverno'],
+
+    // --- Condizioni di riferimento (Reg. UE 206/2012, Allegato II, Tabella 2) ---
+    estate: {
+      tEsternaIniziale: par(K0 + 35, 'K', 'Condizione di prova in raffreddamento, esterno.', fonte(REG_206_2012)),
+      tStanzaIniziale: par(K0 + 30, 'K', 'Stanza calda all\'accensione.', esempio(4)),
+      setPoint: par(K0 + 27, 'K', 'Condizione di prova in raffreddamento, interno.', fonte(REG_206_2012)),
+    },
+    inverno: {
+      tEsternaIniziale: par(K0 + 7, 'K', 'Condizione di prova in riscaldamento, esterno.', fonte(REG_206_2012)),
+      tStanzaIniziale: par(K0 + 15, 'K', 'Stanza fredda all\'accensione.', esempio(4)),
+      setPoint: par(K0 + 20, 'K', 'Condizione di prova in riscaldamento, interno.', fonte(REG_206_2012)),
+    },
+    tEsternaMin: par(K0 - 10, 'K', 'Limite basso dello slider: T di progetto in riscaldamento, clima medio (Tabella 3).', fonte(REG_206_2012)),
+    tEsternaMax: par(K0 + 40, 'K', 'Limite alto dello slider.', esempio(4)),
+
+    // --- Bilancio della stanza: C · dT/dt = UA · (T_esterna − T_stanza) ± Q_split ---
+    capacitaTermica: par(1e6, 'J/K', 'Aria e mobili di una stanza di circa 30 m².', esempio(4)),
+    ua: par(100, 'W/K', 'Calore che passa da muri e finestre per ogni grado di differenza.', esempio(4)),
+
+    // --- Inverter: P = P_nom · limita(K · |T_stanza − set-point|, minimo, 1) ---
+    potenzaNominale: par(3500, 'W', 'Calore spostato a piena potenza (taglia "12 000 BTU/h").', esempio(5)),
+    guadagno: par(0.5, '1/K', 'Con questo valore a 2 K dal set-point lo split va a piena potenza.', esempio(4)),
+    potenzaMinima: par(0.30, '1', 'Sotto il 30 % della nominale l\'inverter non scende: resta al minimo.', esempio(4)),
+
+    // --- Ciclo (vedi tools/calcola_cicli.py). Le batterie sono le stesse nelle due stagioni,
+    //     quindi ogni batteria ha lo stesso ΔT sia quando evapora sia quando condensa. ---
+    dtBatteriaInterna: par(17, 'K', 'Distanza tra refrigerante e aria della stanza.', esempio(2)),
+    dtBatteriaEsterna: par(10, 'K', 'Distanza tra refrigerante e aria esterna.', esempio(2)),
+    surriscaldamento: par(5, 'K', 'Come nel frigo.', esempio(3)),
+    sottoraffreddamento: par(3, 'K', 'Come nel frigo.', esempio(3)),
+    rendimentoIsentropico: par(0.7, '1', 'Compressori degli split più efficienti di quelli dei frigo.', esempio(3)),
+    tau: par(60, 's', 'Come nel frigo.', esempio(4)),
+    sogliaFineAvvio: par(0.5, 'K', 'Come nel frigo.', esempio(4)),
+  },
+
+  // Testo mostrato accanto a ogni COP nel sito.
+  testoCop: 'COP del solo circuito, senza ventole',
+};
