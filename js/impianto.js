@@ -14,6 +14,11 @@
 //     'sottoraffreddato' = liquido più freddo della sua temperatura di ebollizione
 //     'bifase'           = liquido e vapore insieme (sulla curva di saturazione)
 // - simbolo: chiave del simbolo nella legenda (vedi contenuti/legenda.md).
+// - forma3d: come la vista 3D disegna il componente con primitive (misure in metri, indicative).
+// - attacchi3d: dove entra ('ingresso') ed esce ('uscita') il refrigerante, se non è al centro.
+// - percorso3d (nei tubi): tappe intermedie del tubo; il primo e l'ultimo punto sono gli attacchi
+//   dei componenti collegati. Posizioni indicative, scelte per far vedere il percorso vero:
+//   compressore → condensatore (dall'alto in basso) → capillare → evaporatore → compressore.
 
 /** Frigorifero combinato no-frost, freezer in basso, R-600a. */
 export const frigorifero = {
@@ -32,6 +37,8 @@ export const frigorifero = {
       doveSiTrova: 'Dietro il frigo, in basso, in un vano aperto. A volte lo senti ronzare.',
       pos2d: { x: 680, y: 250 },
       pos3d: { x: 0.15, y: 0.12, z: -0.60 },
+      forma3d: { tipo: 'cilindro', raggio: 0.09, altezza: 0.18 },
+      attacchi3d: { ingresso: { x: 0.10, y: 0.21, z: -0.60 }, uscita: { x: 0.20, y: 0.21, z: -0.60 } },
     },
     {
       id: 'condensatore',
@@ -45,6 +52,9 @@ export const frigorifero = {
       doveSiTrova: 'In molti frigo è sul retro: se lo tocchi mentre il frigo lavora, è tiepido. In altri è nascosto dentro le pareti laterali, che per questo sono tiepide al tatto.',
       pos2d: { x: 400, y: 90 },
       pos3d: { x: 0, y: 1.00, z: -0.68 },
+      // serpentina: il vapore caldo entra in alto a destra e il liquido esce in basso a sinistra
+      forma3d: { tipo: 'serpentina', larghezza: 0.44, altezza: 1.10, passate: 10 },
+      attacchi3d: { ingresso: { x: 0.22, y: 1.55, z: -0.68 }, uscita: { x: -0.22, y: 0.45, z: -0.68 } },
     },
     {
       id: 'capillare',
@@ -57,6 +67,8 @@ export const frigorifero = {
       doveSiTrova: 'Dietro il frigo, lungo il retro, attaccato al tubo che torna al compressore.',
       pos2d: { x: 120, y: 250 },
       pos3d: { x: -0.20, y: 0.60, z: -0.64 },
+      forma3d: { tipo: 'rotolo', raggio: 0.04, spessore: 0.003 },
+      attacchi3d: { ingresso: { x: -0.20, y: 0.56, z: -0.64 }, uscita: { x: -0.20, y: 0.64, z: -0.64 } },
     },
     {
       id: 'evaporatore',
@@ -70,6 +82,8 @@ export const frigorifero = {
       doveSiTrova: 'Nascosto dietro la parete in fondo al freezer: non lo vedi.',
       pos2d: { x: 400, y: 410 },
       pos3d: { x: 0, y: 0.45, z: -0.55 },
+      forma3d: { tipo: 'blocco', larghezza: 0.46, altezza: 0.24, profondita: 0.05 },
+      attacchi3d: { ingresso: { x: -0.23, y: 0.40, z: -0.55 }, uscita: { x: 0.23, y: 0.50, z: -0.55 } },
     },
     {
       id: 'ventola_freezer',
@@ -82,6 +96,7 @@ export const frigorifero = {
       doveSiTrova: 'Dietro la parete in fondo al freezer, sopra l\'evaporatore.',
       pos2d: { x: 520, y: 450 },
       pos3d: { x: 0, y: 0.65, z: -0.50 },
+      forma3d: { tipo: 'ventola', raggio: 0.055 },
     },
   ],
   // Strumenti: non fanno parte del circuito, leggono i valori su un tubo.
@@ -112,10 +127,25 @@ export const frigorifero = {
     },
   ],
   tubi: [
-    { id: 'mandata', da: 'compressore', a: 'condensatore', zona: 'surriscaldato', pressione: 'alta' },
-    { id: 'liquido', da: 'condensatore', a: 'capillare', zona: 'sottoraffreddato', pressione: 'alta' },
-    { id: 'bifase', da: 'capillare', a: 'evaporatore', zona: 'bifase', pressione: 'bassa' },
-    { id: 'aspirazione', da: 'evaporatore', a: 'compressore', zona: 'surriscaldato', pressione: 'bassa' },
+    {
+      id: 'mandata', da: 'compressore', a: 'condensatore', zona: 'surriscaldato', pressione: 'alta',
+      // sale lungo il bordo destro del retro fino all'ingresso in alto del condensatore
+      percorso3d: [{ x: 0.20, y: 0.30, z: -0.60 }, { x: 0.27, y: 0.30, z: -0.68 }, { x: 0.27, y: 1.55, z: -0.68 }],
+    },
+    {
+      id: 'liquido', da: 'condensatore', a: 'capillare', zona: 'sottoraffreddato', pressione: 'alta',
+      percorso3d: [{ x: -0.26, y: 0.45, z: -0.68 }, { x: -0.26, y: 0.56, z: -0.66 }],
+    },
+    {
+      id: 'bifase', da: 'capillare', a: 'evaporatore', zona: 'bifase', pressione: 'bassa',
+      // attraversa lo schienale ed entra nel freezer, dietro la parete in fondo
+      percorso3d: [{ x: -0.20, y: 0.70, z: -0.64 }, { x: -0.27, y: 0.70, z: -0.60 }, { x: -0.27, y: 0.40, z: -0.56 }],
+    },
+    {
+      id: 'aspirazione', da: 'evaporatore', a: 'compressore', zona: 'surriscaldato', pressione: 'bassa',
+      // esce dal freezer e scende al compressore
+      percorso3d: [{ x: 0.27, y: 0.50, z: -0.56 }, { x: 0.27, y: 0.50, z: -0.66 }, { x: 0.10, y: 0.40, z: -0.66 }, { x: 0.10, y: 0.30, z: -0.60 }],
+    },
   ],
 };
 
