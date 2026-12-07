@@ -11,7 +11,15 @@ const K0 = 273.15; // 0 °C in kelvin
 
 const ISSUE = 'https://github.com/saveriocornacchia-design/cold-cycle/issues/';
 const REG_206_2012 = 'https://www.legislation.gov.uk/eur/2012/206/annex/II'; // Tabella 2
-const REG_2019_2016 = 'https://www.legislation.gov.uk/eur/2019/2016/annex/IV'; // Allegato IV
+// Frigoriferi: gli stessi valori stanno in due regolamenti UE, con numeri di allegato diversi:
+//   Reg. delegato (UE) 2019/2016, etichetta energetica: Allegato IV
+//     https://eur-lex.europa.eu/eli/reg_del/2019/2016/oj
+//   Reg. (UE) 2019/2019, progettazione ecocompatibile: Allegato III
+//     https://eur-lex.europa.eu/eli/reg/2019/2019/oj
+// Verificati sul testo UE originale ("as adopted") pubblicato da legislation.gov.uk (link qui sotto):
+// EUR-Lex non risponde ai client automatici.
+const REG_2019_2016 = 'https://www.legislation.gov.uk/eur/2019/2016/annex/IV/adopted'; // Allegato IV
+const REG_2019_2019 = 'https://www.legislation.gov.uk/eur/2019/2019/annex/III/adopted'; // Allegato III
 
 /** Crea un parametro con valore, unità e provenienza. */
 function par(valore, unita, motivazione, provenienza) {
@@ -34,11 +42,16 @@ export const config = {
     stati: ['spento', 'avvio', 'compressore_on', 'pausa_termostato'],
 
     // --- Ambiente controllato: la cella del freezer ---
-    setPoint: par(K0 - 18, 'K', 'Temperatura di riferimento del freezer a 4 stelle.', fonte(REG_2019_2016)), // verifica colonne: issue 6
+    // −18 °C: Tabella 3 ("Storage conditions and target temperature per compartment type"), riga del
+    // vano congelatore a 4 stelle: Reg. 2019/2016 Allegato IV; identica nel Reg. 2019/2019 Allegato III.
+    setPoint: par(K0 - 18, 'K', 'Temperatura di riferimento del freezer a 4 stelle (Reg. UE 2019/2016, Allegato IV, Tabella 3; uguale nel Reg. UE 2019/2019, Allegato III, Tabella 3).', fonte(REG_2019_2016)),
     isteresi: par(1, 'K', 'Il compressore si ferma a −19 °C e riparte a −17 °C: evita accensioni continue.', esempio(4)),
-    tStanzaIniziale: par(K0 + 24, 'K', 'Media delle due prove di consumo a 16 °C e 32 °C.', fonte(REG_2019_2016)),
-    tStanzaMin: par(K0 + 10, 'K', 'Limite basso dello slider (classe climatica SN: da 10 a 32 °C).', fonte(REG_2019_2016)),
-    tStanzaMax: par(K0 + 43, 'K', 'Limite alto dello slider (classe climatica T: da 16 a 43 °C).', fonte(REG_2019_2016)),
+    // Prove di consumo a 16 °C e 32 °C: Reg. 2019/2016 Allegato IV punto 3(a); Reg. 2019/2019 Allegato III punto 3(a).
+    tStanzaIniziale: par(K0 + 24, 'K', 'Media delle due prove di consumo a 16 °C e 32 °C (Reg. UE 2019/2016, Allegato IV, punto 3, lettera a).', fonte(REG_2019_2016)),
+    // Classi climatiche SN 10–32 °C, N 16–32 °C, ST 16–38 °C, T 16–43 °C:
+    // Reg. 2019/2016 Allegato IV punto 1(j); Reg. 2019/2019 Allegato III punto 1(i).
+    tStanzaMin: par(K0 + 10, 'K', 'Limite basso dello slider (classe climatica SN: da 10 a 32 °C; Reg. UE 2019/2019, Allegato III, punto 1, lettera i).', fonte(REG_2019_2019)),
+    tStanzaMax: par(K0 + 43, 'K', 'Limite alto dello slider (classe climatica T: da 16 a 43 °C; Reg. UE 2019/2019, Allegato III, punto 1, lettera i).', fonte(REG_2019_2019)),
 
     // --- Bilancio della cella: C · dT/dt = UA · (T_stanza − T_cella) − Q_frigorifero ---
     capacitaTermica: par(30e3, 'J/K', 'Circa 10 kg di cibo congelato più le pareti interne.', esempio(4)),
