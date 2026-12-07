@@ -36,8 +36,8 @@ export const config = {
     setPoint: par(K0 - 18, 'K', 'Temperatura di riferimento del freezer a 4 stelle.', fonte(REG_2019_2016)), // verifica colonne: issue 6
     isteresi: par(1, 'K', 'Il compressore si ferma a −19 °C e riparte a −17 °C: evita accensioni continue.', esempio(4)),
     tStanzaIniziale: par(K0 + 24, 'K', 'Media delle due prove di consumo a 16 °C e 32 °C.', fonte(REG_2019_2016)),
-    tStanzaMin: par(K0 + 10, 'K', 'Limite basso dello slider (classe climatica SN: 10–32 °C).', fonte(REG_2019_2016)),
-    tStanzaMax: par(K0 + 43, 'K', 'Limite alto dello slider (classe climatica T: 16–43 °C).', fonte(REG_2019_2016)),
+    tStanzaMin: par(K0 + 10, 'K', 'Limite basso dello slider (classe climatica SN: da 10 a 32 °C).', fonte(REG_2019_2016)),
+    tStanzaMax: par(K0 + 43, 'K', 'Limite alto dello slider (classe climatica T: da 16 a 43 °C).', fonte(REG_2019_2016)),
 
     // --- Bilancio della cella: C · dT/dt = UA · (T_stanza − T_cella) − Q_frigorifero ---
     capacitaTermica: par(30e3, 'J/K', 'Circa 10 kg di cibo congelato più le pareti interne.', esempio(4)),
