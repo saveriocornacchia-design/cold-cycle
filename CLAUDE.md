@@ -19,12 +19,14 @@ Ogni nuova sezione deve servire ad almeno uno di questi obiettivi.
 2. Frigorifero **combinato no-frost con freezer in basso** (il tipo più venduto in Europa):
    compressore, condensatore, valvola di laminazione (tubo capillare), evaporatore
    dietro la parete posteriore del freezer, con ventola.
-   Refrigerante animato nei tubi, colore dal blu (freddo) al rosso (caldo),
-   bolle = vapore, gocce = liquido. Scheda per ogni componente.
+   Vista 3D con modalità "raggi X": pannelli trasparenti, tubi visibili, refrigerante
+   animato, colore dal blu (freddo) al rosso (caldo), bolle = vapore, gocce = liquido.
+   Scheda per ogni componente.
 3. Comandi: compressore acceso/spento, temperatura della stanza, porta del frigo aperta;
    per condizionatore e pompa di calore anche la temperatura esterna.
-4. Condizionatore e pompa di calore: valvola a 4 vie, modalità estate e inverno.
-5. Modalità avanzata (nascosta di default): diagramma pressione-entalpia (p-h)
+4. Condizionatore e pompa di calore (unità interna ed esterna): valvola a 4 vie,
+   modalità estate e inverno.
+5. Modalità avanzata (nascosta di default): diagramma pressione-entalpia (p-h) in 2D,
    con campana di saturazione e ciclo disegnato in tempo reale.
 6. Tre domande di verifica finali, con spiegazione della risposta.
 
@@ -146,25 +148,45 @@ Temperatura dell'ambiente controllato (bilancio di energia, niente timer fissi):
 
 ## Vincoli tecnici
 - HTML, CSS e JavaScript puri, moduli ES. Nessun framework, nessun build step,
-  nessuna dipendenza npm.
+  nessuna dipendenza npm (unica eccezione: three.js, vedi "Viste").
 - L'impianto è descritto come **dati** (componenti, tubi, collegamenti, posizione 2D
-  e posizione 3D indicativa) in `js/impianto.js`; lo schema SVG è **generato** da quei dati.
+  e posizione 3D) in `js/impianto.js`; il modello 3D e lo schema SVG sono **generati** da quei dati.
 - Il comportamento è una **macchina a stati** con parametri in `js/config.js`.
   Curve e diagrammi sono **calcolati**, mai disegnati a mano.
-- Schede dei componenti: si aprono con hover, focus da tastiera e tap,
-  sempre nello stesso pannello.
+- Schede dei componenti: pannello HTML sopra la vista (3D o schema), si aprono con tap,
+  click e tastiera, sempre nello stesso pannello. Al passaggio del mouse il componente
+  si evidenzia con un contorno e compare una piccola etichetta con il solo nome
+  (niente scheda). Stessa regola nel 3D e nello schema 2D.
 - Rispettare `prefers-reduced-motion`.
-- Prestazioni: 60 fps su telefono medio (Chrome DevTools → Performance,
-  CPU throttling 4x). Flusso nei tubi animato con `stroke-dashoffset` o un solo loop
-  `requestAnimationFrame`; mai ridisegnare l'SVG a ogni frame.
+- Prestazioni: 60 fps su telefono medio (Chrome DevTools → Performance, CPU throttling 4x).
+  Un solo loop `requestAnimationFrame` per tutta la pagina. In 3D nessuna geometria ricreata
+  a ogni frame: si aggiornano solo colori, offset e posizioni. Nello schema SVG flusso con
+  `stroke-dashoffset`, mai ridisegnare l'SVG a ogni frame.
 
-## Estensione 3D (fase dedicata, dopo il 2D)
-- Vista "Nel mondo reale": frigorifero e split (unità interna ed esterna) ruotabili.
-- Unica eccezione ai framework: three.js da CDN tramite importmap, senza build step.
-- Modelli fatti solo con primitive (box, cilindri, tubi), nessun modello scaricato.
-- Legge lo stesso stato del 2D: stessi colori, valori e scheda componente.
-- Fallback: sotto 30 fps o con `prefers-reduced-motion` → immagine statica
-  con componenti cliccabili.
+## Viste
+### Vista 3D (principale)
+- Frigo combinato (freezer in basso) e split (unità interna ed esterna), ruotabili con dito,
+  mouse e tastiera.
+- Unica eccezione ai framework: three.js da CDN tramite importmap, versione fissata,
+  senza build step.
+- Modelli solo con primitive (box, cilindri, tubi), generati dalle `pos3d` di `js/impianto.js`;
+  nessun modello scaricato.
+- Modalità "raggi X": pannelli del mobile trasparenti, tubi visibili, refrigerante animato
+  (blu → rosso con la temperatura, bolle = vapore, gocce = liquido).
+- Schede: pannello HTML sopra il canvas. Per la tastiera, una fila di pulsanti
+  (uno per componente, nell'ordine del ciclo) apre le stesse schede.
+- Legenda visibile anche in 3D.
+### Schema 2D (fallback e vista accessibile)
+- Schema SVG generato da `js/impianto.js`: stessi colori, stati e schede del 3D.
+- Si attiva da solo sotto 30 fps, con `prefers-reduced-motion` o se three.js non si carica;
+  pulsante "3D / schema" per passare a mano.
+- Con `prefers-reduced-motion` il flusso è fermo: restano colori, bolle e gocce.
+### Diagramma p-h
+- 2D (SVG), nella modalità avanzata.
+### Modello della vista (condiviso)
+- `js/vista/modello-vista.js` traduce lo stato della simulazione in colore, fase e valori
+  per ogni componente e tubo. Le viste 3D, 2D e p-h leggono solo questo: nessun calcolo
+  fisico nelle viste. È testato con `node --test`.
 
 ## Struttura cartelle (prevista)
 ```
@@ -173,10 +195,12 @@ css/
 js/
   impianto.js           dati dell'impianto
   config.js             parametri della macchina a stati e del modello dinamico
-  stato.js              macchina a stati
+  stato.js              macchine a stati e modello dinamico
   fisica/proprieta.js   lettura e interpolazione delle tabelle
-  vista2d/              generazione SVG e animazione
-  vista3d/              (fase 3D)
+  fisica/ciclo.js       i 4 punti del ciclo, COP
+  vista/                modello della vista, pannello schede, loop unico
+  vista3d/              scena three.js, modelli a primitive, raggi X
+  vista2d/              schema SVG generato e animazione
 dati/tabelle/           JSON generati con CoolProp (committati)
 dati/verifica-nist.md   confronto tabelle ↔ NIST (con punti-nist.json per i test)
 dati/cicli-riferimento.json   4 punti dei cicli calcolati con CoolProp (per i test)
@@ -185,6 +209,20 @@ contenuti/              testi approvati per il sito
 tools/                  script Python di sviluppo (requirements.txt con le versioni)
 test/                   test con node --test
 ```
+
+## Piano delle fasi
+1. CLAUDE.md (fatta)
+2. Modello dati, tabelle, configurazione (fatta)
+3. Fisica e macchine a stati (fatta)
+4. Guscio della pagina e scena Everest: index.html, layout, loop unico, pannello schede,
+   legenda, glossario, scena Everest; `modello-vista.js` con test.
+5. 3D frigo: modello a primitive, rotazione, raggi X, refrigerante animato, schede ed
+   etichette, comandi (compressore, stanza, porta), "in avvio" al posto del COP.
+6. 3D split: unità interna ed esterna, valvola a 4 vie, estate/inverno, temperatura esterna.
+7. Schema 2D: SVG generato, pulsante 3D/schema, fallback automatico, misura dei 60 fps.
+8. Modalità avanzata: diagramma p-h con campana calcolata e ciclo in tempo reale.
+9. Sbrinamento della pompa di calore (#7), in 3D e nello schema.
+10. Tre domande di verifica, revisione dei testi, accessibilità, prestazioni finali.
 
 ## Comandi
 - Server locale: `python -m http.server 8000 --bind 127.0.0.1`,
