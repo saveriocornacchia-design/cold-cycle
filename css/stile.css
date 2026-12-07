@@ -1,0 +1,120 @@
+/* Cold Cycle: foglio di stile. Pensato prima per il telefono, poi per schermi più larghi. */
+
+:root {
+  --testo: #1b2430;
+  --testo-tenue: #556070;
+  --sfondo: #f7f8fa;
+  --riquadro: #ffffff;
+  --bordo: #d9dee5;
+  --accento: #1d4ed8;   /* blu della scala colori */
+  --caldo: #dc2626;     /* rosso della scala colori */
+  --raggio: 10px;
+  --spazio: 1rem;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+  color: var(--testo);
+  background: var(--sfondo);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, h4 { line-height: 1.25; }
+h2 { font-size: 1.45rem; margin-top: 0; }
+h3 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
+h4 { font-size: 1rem; margin: 1rem 0 .25rem; }
+a { color: var(--accento); }
+code { font-size: .9em; background: #eef1f5; padding: 0 .25em; border-radius: 4px; }
+
+:focus-visible { outline: 3px solid var(--accento); outline-offset: 2px; }
+
+.salta { position: absolute; left: -999px; }
+.salta:focus { left: var(--spazio); top: var(--spazio); background: var(--riquadro); padding: .5rem; z-index: 10; }
+
+/* --- testata --- */
+.testata { padding: 1.5rem var(--spazio) .5rem; max-width: 60rem; margin: 0 auto; }
+.testata h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+.sottotitolo { color: var(--testo-tenue); margin: 0 0 1rem; }
+.testata nav ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .25rem .5rem; }
+.testata nav a { display: inline-block; padding: .35rem .7rem; border: 1px solid var(--bordo); border-radius: 999px; text-decoration: none; background: var(--riquadro); }
+
+/* --- sezioni --- */
+main { max-width: 60rem; margin: 0 auto; padding: 0 var(--spazio) 2rem; }
+section { background: var(--riquadro); border: 1px solid var(--bordo); border-radius: var(--raggio); padding: 1.25rem var(--spazio); margin: 1rem 0; scroll-margin-top: 1rem; }
+.riquadro { border: 1px solid var(--bordo); border-radius: var(--raggio); padding: var(--spazio); margin: 1rem 0; background: var(--sfondo); }
+.nota, .didascalia { color: var(--testo-tenue); font-size: .92rem; }
+.esempio { color: var(--testo-tenue); font-size: .85rem; font-weight: normal; font-style: italic; }
+.errore { background: #fde8e8; border: 1px solid var(--caldo); padding: var(--spazio); border-radius: var(--raggio); }
+.segnaposto { border-left: 4px solid var(--accento); padding-left: .75rem; color: var(--testo-tenue); }
+
+/* --- tabelle --- */
+.tabella { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--bordo); vertical-align: top; }
+th { background: #eef1f5; }
+
+/* --- comandi --- */
+input[type="range"] { width: 100%; accent-color: var(--accento); }
+input[type="checkbox"] { width: 1.2rem; height: 1.2rem; accent-color: var(--accento); vertical-align: -.2rem; }
+button { font: inherit; cursor: pointer; border: 1px solid var(--bordo); background: var(--riquadro); border-radius: 8px; padding: .45rem .75rem; color: var(--testo); }
+button:hover { border-color: var(--accento); }
+output { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* --- scena Everest --- */
+.everest-comandi label { font-weight: 600; display: block; }
+.everest-risultato { font-size: 1.25rem; margin: .5rem 0; }
+.everest-risultato strong { color: var(--caldo); font-variant-numeric: tabular-nums; }
+.everest-luoghi { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+.everest-grafico { margin: 1rem 0 0; }
+.everest-grafico svg { width: 100%; max-width: 34rem; height: auto; display: block; }
+.everest-grafico .griglia line { stroke: #e3e7ed; stroke-width: 1; }
+.everest-grafico .assi line { stroke: var(--testo-tenue); stroke-width: 1.2; }
+.everest-grafico .etichette text { font-size: 10px; fill: var(--testo-tenue); }
+.everest-grafico .curva { fill: none; stroke: var(--accento); stroke-width: 2.5; }
+.everest-grafico .pallino { fill: var(--caldo); stroke: #fff; stroke-width: 2; }
+
+/* --- frigorifero --- */
+.frigo-comandi { display: grid; gap: .75rem; }
+.frigo-comandi .slider label { display: block; font-weight: 600; }
+.interruttore { font-weight: 600; }
+.stato-compressore { font-size: 1.1rem; font-weight: 600; }
+.valori { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .5rem; margin: 1rem 0; }
+.valori > div { border: 1px solid var(--bordo); border-radius: 8px; padding: .5rem .75rem; position: relative; }
+.valori dt { font-size: .85rem; color: var(--testo-tenue); }
+.valori dd { margin: 0; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* suggerimento del COP: visibile con mouse sopra, focus da tastiera o tap */
+.suggerimento { display: inline-grid; place-items: center; width: 1.2rem; height: 1.2rem; border-radius: 50%; border: 1px solid var(--testo-tenue); font-size: .75rem; font-style: italic; cursor: help; }
+.nota-suggerimento { display: none; position: absolute; left: .5rem; right: .5rem; top: 100%; z-index: 2; margin-top: .25rem; background: var(--testo); color: #fff; padding: .35rem .5rem; border-radius: 6px; font-size: .85rem; }
+.suggerimento:hover + .nota-suggerimento, .suggerimento:focus + .nota-suggerimento { display: block; }
+
+.componenti { display: flex; flex-wrap: wrap; gap: .5rem; }
+.componenti button { display: inline-flex; align-items: center; gap: .4rem; }
+.simbolo { width: 1.6rem; height: 1.6rem; flex: none; vertical-align: middle; }
+.simbolo-grande { width: 2.5rem; height: 2.5rem; }
+
+/* --- pannello della scheda --- */
+.scheda { border: 2px solid var(--accento); border-radius: var(--raggio); padding: var(--spazio); margin-top: 1rem; background: var(--riquadro); }
+.scheda-testa { display: flex; align-items: center; gap: .6rem; }
+.scheda-titolo { margin: 0; flex: 1; font-size: 1.15rem; }
+.scheda-testi dt { font-weight: 600; margin-top: .6rem; }
+.scheda-testi dd { margin: 0; }
+.scheda-adesso { padding-left: 1.1rem; font-variant-numeric: tabular-nums; }
+.scheda-adesso .etichetta { font-weight: 600; }
+
+/* --- legenda e glossario --- */
+.scala-colori { height: 1rem; border-radius: 999px; }
+.scala-estremi { display: flex; justify-content: space-between; margin: .25rem 0 0; font-size: .85rem; color: var(--testo-tenue); }
+.segni .simbolo { width: 2rem; height: 2rem; color: var(--accento); }
+.glossario dt { font-weight: 600; margin-top: .75rem; }
+.glossario dd { margin: 0; }
+
+.piede { text-align: center; color: var(--testo-tenue); font-size: .85rem; padding: 1rem; }
+
+@media (min-width: 48rem) {
+  .testata h1 { font-size: 2rem; }
+  .everest-interattivo-griglia { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

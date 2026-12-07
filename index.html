@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cold Cycle: come fa il frigo a fare freddo?</title>
+  <meta name="description" content="Il frigo prende il calore dal cibo e lo porta fuori, in cucina.">
+  <link rel="stylesheet" href="css/stile.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="salta" href="#contenuto">Vai al contenuto</a>
+
+  <header class="testata">
+    <h1>Cold Cycle: come fa il frigo a fare freddo?</h1>
+    <p class="sottotitolo">Il frigo prende il calore dal cibo e lo porta fuori, in cucina.</p>
+    <nav aria-label="Sezioni">
+      <ul>
+        <li><a href="#everest">Everest</a></li>
+        <li><a href="#frigorifero">Frigorifero</a></li>
+        <li><a href="#legenda">Legenda</a></li>
+        <li><a href="#glossario">Glossario</a></li>
+        <li><a href="#fonti">Fonti</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="contenuto">
+    <p id="errore" class="errore" hidden>Il sito non è riuscito a caricare i dati. Ricarica la pagina.</p>
+
+    <section id="everest" aria-labelledby="everest-titolo">
+      <h2 id="everest-titolo"></h2>
+      <div id="everest-testo"></div>
+      <div id="everest-interattivo" class="riquadro"></div>
+      <div id="everest-tabella"></div>
+      <div id="everest-formula"></div>
+      <div id="everest-frigo"></div>
+    </section>
+
+    <section id="frigorifero" aria-labelledby="frigo-titolo">
+      <h2 id="frigo-titolo">Dentro il frigorifero</h2>
+      <p class="segnaposto">Il modello 3D arriva presto. Intanto puoi accendere il frigo, cambiare la temperatura della cucina e aprire la porta del freezer: i numeri cambiano come in un frigo vero.</p>
+
+      <div class="riquadro frigo-comandi">
+        <label class="interruttore"><input id="frigo-acceso" type="checkbox" checked> Frigo acceso</label>
+        <div class="slider">
+          <label for="frigo-stanza">Temperatura della cucina</label>
+          <input id="frigo-stanza" type="range" step="1">
+          <output id="frigo-stanza-valore" for="frigo-stanza"></output>
+        </div>
+        <label><input id="frigo-porta" type="checkbox"> Porta del freezer aperta</label>
+        <p id="frigo-tempo" class="nota"></p>
+      </div>
+
+      <p class="stato-compressore" aria-live="polite"><span id="frigo-stato"></span></p>
+
+      <dl class="valori">
+        <div><dt>Freezer</dt><dd id="v-freezer"></dd></div>
+        <div><dt>Pressione bassa</dt><dd id="v-bassa"></dd></div>
+        <div><dt>Pressione alta</dt><dd id="v-alta"></dd></div>
+        <div>
+          <dt>Calore spostato per ogni unità di corrente (COP)
+            <span class="suggerimento" tabindex="0" aria-describedby="cop-nota">i</span>
+            <span class="nota-suggerimento" role="tooltip" id="cop-nota">solo circuito, senza ventole</span>
+          </dt>
+          <dd id="v-cop"></dd>
+        </div>
+        <div><dt>Il compressore consuma <span class="esempio">(valore di esempio)</span></dt><dd id="v-consumo"></dd></div>
+      </dl>
+
+      <p>Scegli un componente per aprire la scheda.</p>
+      <div id="frigo-componenti" class="componenti"></div>
+      <aside id="scheda" class="scheda" hidden aria-label="Scheda del componente"></aside>
+    </section>
+
+    <section id="legenda" aria-labelledby="legenda-titolo">
+      <h2 id="legenda-titolo">Legenda</h2>
+      <div id="legenda-contenuto"></div>
+    </section>
+
+    <section id="glossario" aria-labelledby="glossario-titolo">
+      <h2 id="glossario-titolo">Glossario</h2>
+      <div id="glossario-contenuto"></div>
+    </section>
+
+    <section id="fonti" aria-labelledby="fonti-titolo">
+      <h2 id="fonti-titolo">Fonti</h2>
+      <div id="fonti-contenuto"></div>
+    </section>
+  </main>
+
+  <footer class="piede">
+    <p>Cold Cycle · licenza MIT · <a href="https://github.com/saveriocornacchia-design/cold-cycle">codice su GitHub</a></p>
+  </footer>
+</body>
+</html>

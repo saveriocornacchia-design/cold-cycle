@@ -102,3 +102,15 @@ test('split: nei tubi che cambiano verso, liquido e misto si scambiano tra estat
   assert.equal(z.linea_valvola_interna.estate, 'bifase');
   assert.equal(z.linea_valvola_interna.inverno, 'sottoraffreddato');
 });
+
+// Ogni scheda ha i quattro testi richiesti da CLAUDE.md (a cosa serve, metafora, come appare,
+// dove si trova); i valori del momento vengono dal modello della vista.
+for (const [nome, imp] of Object.entries(impianti)) {
+  test(`${nome}: ogni componente e strumento ha i testi della scheda`, () => {
+    for (const c of [...imp.componenti, ...(imp.strumenti ?? [])]) {
+      for (const campo of ['nome', 'aCosaServe', 'metafora', 'comeAppare', 'doveSiTrova']) {
+        assert.ok(typeof c[campo] === 'string' && c[campo].trim().length > 0, `${c.id}: manca ${campo}`);
+      }
+    }
+  });
+}

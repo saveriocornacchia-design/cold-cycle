@@ -11,7 +11,15 @@ const K0 = 273.15; // 0 °C in kelvin
 
 const ISSUE = 'https://github.com/saveriocornacchia-design/cold-cycle/issues/';
 const REG_206_2012 = 'https://www.legislation.gov.uk/eur/2012/206/annex/II'; // Tabella 2
-const REG_2019_2016 = 'https://www.legislation.gov.uk/eur/2019/2016/annex/IV'; // Allegato IV
+// Frigoriferi: gli stessi valori stanno in due regolamenti UE, con numeri di allegato diversi:
+//   Reg. delegato (UE) 2019/2016, etichetta energetica: Allegato IV
+//     https://eur-lex.europa.eu/eli/reg_del/2019/2016/oj
+//   Reg. (UE) 2019/2019, progettazione ecocompatibile: Allegato III
+//     https://eur-lex.europa.eu/eli/reg/2019/2019/oj
+// Verificati sul testo UE originale ("as adopted") pubblicato da legislation.gov.uk (link qui sotto):
+// EUR-Lex non risponde ai client automatici.
+const REG_2019_2016 = 'https://www.legislation.gov.uk/eur/2019/2016/annex/IV/adopted'; // Allegato IV
+const REG_2019_2019 = 'https://www.legislation.gov.uk/eur/2019/2019/annex/III/adopted'; // Allegato III
 
 /** Crea un parametro con valore, unità e provenienza. */
 function par(valore, unita, motivazione, provenienza) {
@@ -34,11 +42,16 @@ export const config = {
     stati: ['spento', 'avvio', 'compressore_on', 'pausa_termostato'],
 
     // --- Ambiente controllato: la cella del freezer ---
-    setPoint: par(K0 - 18, 'K', 'Temperatura di riferimento del freezer a 4 stelle.', fonte(REG_2019_2016)), // verifica colonne: issue 6
+    // −18 °C: Tabella 3 ("Storage conditions and target temperature per compartment type"), riga del
+    // vano congelatore a 4 stelle: Reg. 2019/2016 Allegato IV; identica nel Reg. 2019/2019 Allegato III.
+    setPoint: par(K0 - 18, 'K', 'Temperatura di riferimento del freezer a 4 stelle (Reg. UE 2019/2016, Allegato IV, Tabella 3; uguale nel Reg. UE 2019/2019, Allegato III, Tabella 3).', fonte(REG_2019_2016)),
     isteresi: par(1, 'K', 'Il compressore si ferma a −19 °C e riparte a −17 °C: evita accensioni continue.', esempio(4)),
-    tStanzaIniziale: par(K0 + 24, 'K', 'Media delle due prove di consumo a 16 °C e 32 °C.', fonte(REG_2019_2016)),
-    tStanzaMin: par(K0 + 10, 'K', 'Limite basso dello slider (classe climatica SN: da 10 a 32 °C).', fonte(REG_2019_2016)),
-    tStanzaMax: par(K0 + 43, 'K', 'Limite alto dello slider (classe climatica T: da 16 a 43 °C).', fonte(REG_2019_2016)),
+    // Prove di consumo a 16 °C e 32 °C: Reg. 2019/2016 Allegato IV punto 3(a); Reg. 2019/2019 Allegato III punto 3(a).
+    tStanzaIniziale: par(K0 + 24, 'K', 'Media delle due prove di consumo a 16 °C e 32 °C (Reg. UE 2019/2016, Allegato IV, punto 3, lettera a).', fonte(REG_2019_2016)),
+    // Classi climatiche SN 10–32 °C, N 16–32 °C, ST 16–38 °C, T 16–43 °C:
+    // Reg. 2019/2016 Allegato IV punto 1(j); Reg. 2019/2019 Allegato III punto 1(i).
+    tStanzaMin: par(K0 + 10, 'K', 'Limite basso dello slider (classe climatica SN: da 10 a 32 °C; Reg. UE 2019/2019, Allegato III, punto 1, lettera i).', fonte(REG_2019_2019)),
+    tStanzaMax: par(K0 + 43, 'K', 'Limite alto dello slider (classe climatica T: da 16 a 43 °C; Reg. UE 2019/2019, Allegato III, punto 1, lettera i).', fonte(REG_2019_2019)),
 
     // --- Bilancio della cella: C · dT/dt = UA · (T_stanza − T_cella) − Q_frigorifero ---
     capacitaTermica: par(30e3, 'J/K', 'Circa 10 kg di cibo congelato più le pareti interne.', esempio(4)),
@@ -109,6 +122,52 @@ export const config = {
     rendimentoIsentropico: par(0.7, '1', 'Compressori degli split più efficienti di quelli dei frigo.', esempio(3)),
     tau: par(60, 's', 'Come nel frigo.', esempio(4)),
     sogliaFineAvvio: par(0.5, 'K', 'Come nel frigo.', esempio(4)),
+  },
+
+  // --- Vista: come si mostrano i valori (scelte di presentazione, non valori fisici) ---
+  vista: {
+    // Scala dei colori del refrigerante: blu alla T minima, rosso alla T massima.
+    // Fuori scala il colore resta blu pieno o rosso pieno.
+    scalaTMin: par(K0 - 30, 'K', 'Sotto la T più fredda dei cicli: evaporazione del frigo a −26 °C, della pompa di calore a −20 °C con −10 °C fuori.', { fonte: null, esempio: false }),
+    scalaTMax: par(K0 + 100, 'K', 'Sopra la T più calda dei cicli: uscita del compressore d\'inverno a 90,8 °C (dati/cicli-riferimento.json).', { fonte: null, esempio: false }),
+    // Colori della scala (sRGB), interpolati nello spazio OKLab (passaggi di colore uniformi
+    // all'occhio): https://bottosson.github.io/posts/oklab/
+    // Blu → viola → rosso: non passa dal verde e dal giallo, che non dicono "caldo" o "freddo".
+    coloriScala: ['#1d4ed8', '#7e22ce', '#dc2626'],
+
+    // Simulazione in tempo reale
+    passoMassimo: par(1, 's', 'Passo massimo della simulazione (tempo reale): molto più piccolo di τ = 60 s.', { fonte: null, esempio: false }),
+    saltoMassimo: par(6, 's', 'Dopo una pausa (scheda del browser in background) la simulazione avanza al massimo di 6 s reali, non di minuti.', { fonte: null, esempio: false }),
+
+    // Scena Everest: limiti dello slider, dentro la tabella dell'acqua (0,12–2,70 bar)
+    everestPMin: par(0.15e5, 'Pa', 'Sotto la pressione dell\'Everest (0,314 bar).', { fonte: null, esempio: false }),
+    everestPMax: par(2.5e5, 'Pa', 'Sopra la pentola a pressione (2,0 bar).', { fonte: null, esempio: false }),
+
+    // Pressione relativa (quella dei manometri dei frigoristi) = assoluta − pressione atmosferica.
+    pAtmosfera: par(101325, 'Pa', 'Pressione atmosferica standard al livello del mare (1,01325 bar), la stessa della scena Everest.', fonte('https://ntrs.nasa.gov/citations/19770009539')),
+
+    // Cifre decimali a video (come nella tabella approvata della scena Everest)
+    decimaliTemperatura: par(1, '1', 'Temperature in °C con un decimale.', { fonte: null, esempio: false }),
+    decimaliPressione: par(2, '1', 'Pressioni in bar con due decimali.', { fonte: null, esempio: false }),
+  },
+
+  // --- Scena Everest (testo approvato: contenuti/scena-everest.md) ---
+  // Formula della quota (atmosfera standard): p = p0 · (1 − L · h / T0)^n
+  // U.S. Standard Atmosphere 1976, NASA: https://ntrs.nasa.gov/citations/19770009539
+  // p0 = config.vista.pAtmosfera (101 325 Pa).
+  everest: {
+    gradienteTermico: par(0.0065, 'K/m', 'L: di quanto si raffredda l\'aria per ogni metro di salita (6,5 °C ogni chilometro).', fonte('https://ntrs.nasa.gov/citations/19770009539')),
+    tMare: par(288.15, 'K', 'T0: temperatura media al livello del mare (15 °C).', fonte('https://ntrs.nasa.gov/citations/19770009539')),
+    esponente: par(5.256, '1', 'n: viene da peso e temperatura dell\'aria.', fonte('https://ntrs.nasa.gov/citations/19770009539')),
+    luoghi: {
+      mare: par(0, 'm', 'Livello del mare.', fonte('https://ntrs.nasa.gov/citations/19770009539')),
+      cortina: par(1224, 'm', 'Quota del centro abitato di Cortina d\'Ampezzo.', fonte('https://it.wikipedia.org/wiki/Cortina_d%27Ampezzo')),
+      monteBianco: par(4807, 'm', 'Quota del Monte Bianco (4807,3 m, misura di dicembre 2025), arrotondata al metro.', fonte('https://it.wikipedia.org/wiki/Monte_Bianco')),
+      everest: par(8848, 'm', 'Quota dell\'Everest (West et al. 1983).', fonte('https://pubmed.ncbi.nlm.nih.gov/6863078/')),
+    },
+    // Misura in vetta all'Everest (ottobre 1981): 253 Torr. 1 Torr = 101 325 / 760 Pa (definizione).
+    torrMisurati: par(253, 'Torr', 'Pressione misurata in vetta all\'Everest (West et al. 1983).', fonte('https://pubmed.ncbi.nlm.nih.gov/6863078/')),
+    pentola: par(2.0e5, 'Pa', 'Pressione assoluta dentro una pentola a pressione.', esempio(12)),
   },
 
   // Testo mostrato accanto a ogni COP nel sito.
