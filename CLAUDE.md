@@ -89,8 +89,21 @@ Temperatura dell'ambiente controllato (bilancio di energia, niente timer fissi):
 ### Macchina a stati
 - **Frigo, on/off con isteresi**: `spento`, `avvio`, `compressore_on`, `pausa_termostato`.
   Il termostato si spegne sotto una soglia e si riaccende sopra un'altra.
-- **Split, inverter (modulante)**: `spento`, `avvio`, `regime`.
-  Potenza = P_nom · limita(K · |T_stanza − set-point|, 30 %, 100 %), con K in `js/config.js`.
+  Dopo la pausa si ripassa da `avvio` (le pressioni devono separarsi di nuovo).
+- **Split, inverter (modulante)**: `spento`, `avvio`, `regime`, `pausa_termostato`.
+  Regolatore PI: Potenza = P_nom · limita(K · (errore + I / T_i), 30 %, 100 %),
+  con K e T_i (tempo integrale) in `js/config.js`; I = errore accumulato nel tempo.
+  errore = T_stanza − set-point d'estate, set-point − T_stanza d'inverno
+  (positivo quando la stanza ha ancora bisogno dello split).
+  Anti-windup: al 30 % e al 100 % I smette di crescere; I si azzera a compressore fermo
+  e al cambio di modalità. D'inverno la stanza si stabilizza sul set-point (20 °C).
+  Se anche al minimo la stanza va oltre il set-point di più dell'isteresi, il compressore
+  si ferma (`pausa_termostato`) e riparte quando l'errore supera +isteresi.
+  P_nom è il calore tolto alla stanza (estate) o portato nella stanza (inverno).
+- Frigo: con la porta aperta la cella scambia con `uaPortaApertaTotale` (UA totale,
+  non da sommare a quella a porta chiusa).
+- Durante `avvio` il pannello mostra "in avvio" al posto di COP e potenza del compressore
+  (in quei secondi le pressioni sono quasi uguali e il COP calcolato non ha senso per l'utente).
 - Modalità (solo split): `estate`, `inverno`.
 - L'avvio finisce quando la T di evaporazione arriva vicino al suo obiettivo.
   Tutte le transizioni dipendono dalla temperatura calcolata, mai da timer fissi.
@@ -110,6 +123,9 @@ Temperatura dell'ambiente controllato (bilancio di energia, niente timer fissi):
   (es. NCBI E-utilities per gli abstract PubMed) prima di salvarli.
 
 ## Regole didattiche
+- **Principio**: il pubblico ha 15 anni. Tutto ciò che il ragazzo vede deve essere corretto;
+  ciò che non vede può essere semplificato. Non aggiungere complessità fisica che non cambia
+  nulla a video.
 - Frasi brevi. Ogni termine tecnico è spiegato la prima volta che compare.
 - **Ogni formula usata è spiegata a parole**: cosa calcola, cosa significa
   ogni simbolo (con unità di misura) e un esempio con numeri veri.
@@ -196,6 +212,8 @@ test/                   test con node --test
 - Punti aperti → issue su GitHub.
 - Email di commit: noreply GitHub, impostata nella config locale del repo.
 - Se nel repo ci sono modifiche non fatte da Claude: fermarsi e chiedere.
+- Se un test fallisce, prima di modificarlo fermati e spiegami perché il test sarebbe
+  sbagliato e il codice giusto. Modifica il test solo dopo il mio ok.
 - Lavoro a fasi: alla fine di ogni fase fermarsi e aspettare "avanti".
 - Testi importanti (CLAUDE.md, dati, valori, testi del sito) si mostrano per intero
   e si salvano solo dopo approvazione.
