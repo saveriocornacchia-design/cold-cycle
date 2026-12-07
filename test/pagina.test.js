@@ -53,3 +53,10 @@ test('index.html contiene tutti gli elementi usati da js/app.js', () => {
   assert.ok(id.length > 10);
   for (const x of new Set(id)) assert.match(html, new RegExp(`id="${x}"`), `manca id="${x}"`);
 });
+
+test('three.js: la versione dell\'importmap coincide con config.vista3d.versioneThree', () => {
+  const html = leggi('index.html');
+  const versioni = [...html.matchAll(/three@([\d.]+)\//g)].map((m) => m[1]);
+  assert.equal(versioni.length, 2);
+  for (const ver of versioni) assert.equal(ver, config.vista3d.versioneThree);
+});

@@ -2,8 +2,8 @@
 // Unità SI in tutto il file: K (anche le differenze di temperatura), Pa, W, J, J/K, W/K, s.
 // Ogni parametro dice da dove viene:
 //   - fonte: link a una fonte gratuita online, oppure
-//   - esempio: true = "valore scelto per l'esempio", con l'issue GitHub aperta per trovare una fonte.
-// Il sito mostra la dicitura "valore scelto per l'esempio" accanto ai valori con esempio: true.
+//   - esempio: true = "valore di esempio", con l'issue GitHub aperta per trovare una fonte.
+// Il sito mostra la dicitura "valore di esempio" accanto ai valori con esempio: true.
 // I valori del ciclo (ΔT, surriscaldamento, sottoraffreddamento, rendimento) devono coincidere
 // con quelli di tools/calcola_cicli.py (i test lo controllano).
 
@@ -149,6 +149,24 @@ export const config = {
     // Cifre decimali a video (come nella tabella approvata della scena Everest)
     decimaliTemperatura: par(1, '1', 'Temperature in °C con un decimale.', { fonte: null, esempio: false }),
     decimaliPressione: par(2, '1', 'Pressioni in bar con due decimali.', { fonte: null, esempio: false }),
+  },
+
+  // --- Vista 3D: scelte di presentazione (non valori fisici) ---
+  vista3d: {
+    // three.js da CDN, versione fissata (CLAUDE.md, "Viste"): vedi l'importmap in index.html.
+    versioneThree: '0.187.0',
+    // Mobile del frigo combinato: le stesse misure del commento in js/impianto.js.
+    mobileLarghezza: par(0.60, 'm', 'Larghezza tipica di un combinato da libera installazione.', { fonte: null, esempio: false }),
+    mobileProfondita: par(0.65, 'm', 'Profondità tipica di un combinato da libera installazione.', { fonte: null, esempio: false }),
+    mobileAltezza: par(1.85, 'm', 'Altezza tipica di un combinato da libera installazione.', { fonte: null, esempio: false }),
+    altezzaFreezer: par(0.75, 'm', 'Il freezer occupa la parte bassa, fino a 0,75 m.', { fonte: null, esempio: false }),
+    diametroTubo: par(0.012, 'm', 'Tubi disegnati un po\' più grossi del vero (circa 6 mm), per vederli bene.', { fonte: null, esempio: false }),
+    angoloCamera: par(40, '°', 'Apertura verticale della telecamera: poca distorsione prospettica.', { fonte: null, esempio: false }),
+    // Movimento sullo schermo (scelte di presentazione: il refrigerante vero corre molto più veloce)
+    velocitaFlusso: par(0.15, 'm/s', 'Bolle e gocce avanzano di 15 cm al secondo: abbastanza lente da seguirle con gli occhi.', { fonte: null, esempio: false }),
+    distanzaSegni: par(0.035, 'm', 'Una bolla o una goccia ogni 3,5 cm di tubo: si vedono bene senza affollare.', { fonte: null, esempio: false }),
+    grandezzaSegni: par(1.4, '1', 'Raggio di bolle e gocce rispetto al raggio del tubo: escono un po\' dal tubo e si vedono.', { fonte: null, esempio: false }),
+    velocitaVentola: par(12, 'rad/s', 'Circa 2 giri al secondo sullo schermo: si vede che gira.', { fonte: null, esempio: false }),
   },
 
   // --- Scena Everest (testo approvato: contenuti/scena-everest.md) ---

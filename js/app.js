@@ -12,6 +12,7 @@ import { creaScenaEverest } from './vista/scena-everest.js';
 import { sezioni, inHtml, inLinea, vociGlossario } from './vista/markdown.js';
 import { svgSimbolo } from './vista/simboli.js';
 import { testi } from './vista/testi.js';
+import { creaVista3dFrigo } from './vista3d/frigo3d.js';
 
 const v = (p) => p.valore;
 const $ = (s) => document.querySelector(s);
@@ -136,14 +137,38 @@ function avviaFrigo(fluido) {
     if (b) pannello.apri(frigorifero, b.dataset.id, b);
   });
 
+  // Vista 3D: three.js da CDN. Se non si carica, la pagina continua senza 3D
+  // (lo schema 2D di riserva arriva in Fase 7).
+  let vista3d = null;
+  mostraLegenda3d();
+  Promise.all([import('three'), import('three/addons/controls/OrbitControls.js')])
+    .then(([THREE, { OrbitControls }]) => {
+      vista3d = creaVista3dFrigo({
+        contenitore: $('#vista3d'), THREE, OrbitControls, impianto: frigorifero, config,
+        onScegli: (id) => pannello.apri(frigorifero, id, vista3d.canvas),
+      });
+      const raggiX = $('#v3d-raggix');
+      raggiX.addEventListener('click', () => {
+        const attivi = raggiX.getAttribute('aria-pressed') !== 'true';
+        raggiX.setAttribute('aria-pressed', String(attivi));
+        vista3d.raggiX(attivi);
+      });
+      $('#v3d-vista').addEventListener('click', () => vista3d.tornaAllaVistaIniziale());
+    })
+    .catch((errore) => {
+      console.error('three.js non caricato:', errore);
+      $('#vista3d').hidden = true;
+    });
+
   // Simulazione e loop unico
   let sim = creaFrigorifero(cfg, fluido);
   const scrivi = scrittore();
   const loop = creaLoop({
     config,
     passo: (dt) => { sim = passoFrigorifero(sim, ingressi(), dt); },
-    disegna: () => {
+    disegna: (info) => {
       const m = modelloVista(frigorifero, sim, ingressi(), config);
+      vista3d?.disegna(m, info);
       scrivi('#frigo-stato', testi.statoFrigo[m.stato]);
       scrivi('#v-freezer', formattaTemperatura(m.ambiente.Tcella, cv));
       scrivi('#v-bassa', `${formattaPressione(m.pBassa, cv)} assoluti`);
@@ -155,6 +180,21 @@ function avviaFrigo(fluido) {
     },
   });
   loop.avvia();
+}
+
+/** Legenda compatta sopra il disegno 3D: scala dei colori, bolle e gocce (testi di contenuti/legenda.md). */
+function mostraLegenda3d() {
+  const cv = config.vista;
+  const passi = 12;
+  const stop = Array.from({ length: passi + 1 }, (_, i) => {
+    const T = v(cv.scalaTMin) + ((v(cv.scalaTMax) - v(cv.scalaTMin)) * i) / passi;
+    return `${coloreTemperatura(T, cv)} ${((100 * i) / passi).toFixed(1)}%`;
+  });
+  $('#v3d-legenda').innerHTML = `
+    <div class="scala-colori" style="background: linear-gradient(to right, ${stop.join(', ')})" aria-hidden="true"></div>
+    <p class="scala-estremi"><span>${formattaTemperatura(v(cv.scalaTMin), cv)}</span><span>${formattaTemperatura(v(cv.scalaTMax), cv)}</span></p>
+    <p>${svgSimbolo('bolla', { classe: 'simbolo bolla' })} <span><strong>Bolle</strong>: vapore.</span></p>
+    <p>${svgSimbolo('goccia', { classe: 'simbolo goccia' })} <span><strong>Gocce</strong>: liquido.</span></p>`;
 }
 
 /** Scrive un testo in un elemento solo se è cambiato (niente lavoro inutile a ogni frame). */
