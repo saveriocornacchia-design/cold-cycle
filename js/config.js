@@ -130,6 +130,9 @@ export const config = {
     everestPMin: par(0.15e5, 'Pa', 'Sotto la pressione dell\'Everest (0,314 bar).', { fonte: null, esempio: false }),
     everestPMax: par(2.5e5, 'Pa', 'Sopra la pentola a pressione (2,0 bar).', { fonte: null, esempio: false }),
 
+    // Pressione relativa (quella dei manometri dei frigoristi) = assoluta − pressione atmosferica.
+    pAtmosfera: par(101325, 'Pa', 'Pressione atmosferica standard al livello del mare (1,01325 bar), la stessa della scena Everest.', fonte('https://ntrs.nasa.gov/citations/19770009539')),
+
     // Cifre decimali a video (come nella tabella approvata della scena Everest)
     decimaliTemperatura: par(1, '1', 'Temperature in °C con un decimale.', { fonte: null, esempio: false }),
     decimaliPressione: par(2, '1', 'Pressioni in bar con due decimali.', { fonte: null, esempio: false }),
