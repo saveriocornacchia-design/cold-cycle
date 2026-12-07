@@ -151,6 +151,25 @@ export const config = {
     decimaliPressione: par(2, '1', 'Pressioni in bar con due decimali.', { fonte: null, esempio: false }),
   },
 
+  // --- Scena Everest (testo approvato: contenuti/scena-everest.md) ---
+  // Formula della quota (atmosfera standard): p = p0 · (1 − L · h / T0)^n
+  // U.S. Standard Atmosphere 1976, NASA: https://ntrs.nasa.gov/citations/19770009539
+  // p0 = config.vista.pAtmosfera (101 325 Pa).
+  everest: {
+    gradienteTermico: par(0.0065, 'K/m', 'L: di quanto si raffredda l\'aria per ogni metro di salita (6,5 °C ogni chilometro).', fonte('https://ntrs.nasa.gov/citations/19770009539')),
+    tMare: par(288.15, 'K', 'T0: temperatura media al livello del mare (15 °C).', fonte('https://ntrs.nasa.gov/citations/19770009539')),
+    esponente: par(5.256, '1', 'n: viene da peso e temperatura dell\'aria.', fonte('https://ntrs.nasa.gov/citations/19770009539')),
+    luoghi: {
+      mare: par(0, 'm', 'Livello del mare.', fonte('https://ntrs.nasa.gov/citations/19770009539')),
+      cortina: par(1224, 'm', 'Quota del centro abitato di Cortina d\'Ampezzo.', fonte('https://it.wikipedia.org/wiki/Cortina_d%27Ampezzo')),
+      monteBianco: par(4807, 'm', 'Quota del Monte Bianco (4807,3 m, misura di dicembre 2025), arrotondata al metro.', fonte('https://it.wikipedia.org/wiki/Monte_Bianco')),
+      everest: par(8848, 'm', 'Quota dell\'Everest (West et al. 1983).', fonte('https://pubmed.ncbi.nlm.nih.gov/6863078/')),
+    },
+    // Misura in vetta all'Everest (ottobre 1981): 253 Torr. 1 Torr = 101 325 / 760 Pa (definizione).
+    torrMisurati: par(253, 'Torr', 'Pressione misurata in vetta all\'Everest (West et al. 1983).', fonte('https://pubmed.ncbi.nlm.nih.gov/6863078/')),
+    pentola: par(2.0e5, 'Pa', 'Pressione assoluta dentro una pentola a pressione.', esempio(12)),
+  },
+
   // Testo mostrato accanto a ogni COP nel sito.
   testoCop: 'COP del solo circuito, senza ventole',
 };
