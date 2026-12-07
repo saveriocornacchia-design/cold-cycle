@@ -43,7 +43,8 @@ export const config = {
     // --- Bilancio della cella: C · dT/dt = UA · (T_stanza − T_cella) − Q_frigorifero ---
     capacitaTermica: par(30e3, 'J/K', 'Circa 10 kg di cibo congelato più le pareti interne.', esempio(4)),
     uaPortaChiusa: par(1.0, 'W/K', 'PROVVISORIO: da tarare sui consumi reali EPREL.', esempio(8)),
-    uaPortaAperta: par(10, 'W/K', 'Calore in più che entra con la porta aperta: più di quanto il compressore riesca a togliere.', esempio(4)),
+    // UA TOTALE a porta aperta (sostituisce uaPortaChiusa, non si somma): 1 W/K delle pareti + 10 W/K della porta.
+    uaPortaApertaTotale: par(11, 'W/K', 'Con la porta aperta entra molto più calore: più di quanto il compressore riesca a togliere.', esempio(4)),
     potenzaFrigorifera: par(100, 'W', 'PROVVISORIO: calore tolto dalla cella a compressore acceso, da tarare su EPREL.', esempio(8)),
 
     // --- Ciclo frigorifero (vedi tools/calcola_cicli.py) ---
@@ -87,11 +88,14 @@ export const config = {
     capacitaTermica: par(1e6, 'J/K', 'Aria e mobili di una stanza di circa 30 m².', esempio(4)),
     ua: par(100, 'W/K', 'Calore che passa da muri e finestre per ogni grado di differenza.', esempio(4)),
 
-    // --- Inverter: P = P_nom · limita(K · errore, minimo, 1) ---
+    // --- Inverter, regolatore PI: P = P_nom · limita(K · (errore + I / T_i), minimo, 1) ---
     // errore = T_stanza − set-point d'estate, set-point − T_stanza d'inverno (K):
     // positivo quando la stanza ha ancora bisogno dello split.
+    // I = errore accumulato nel tempo (K·s): toglie lo scarto che il solo termine K · errore lascia.
+    // Anti-windup: I non cresce quando la potenza è già al minimo o al 100 %.
     potenzaNominale: par(3500, 'W', 'Calore spostato a piena potenza (taglia "12 000 BTU/h").', esempio(5)),
     guadagno: par(0.5, '1/K', 'Con questo valore a 2 K dal set-point lo split va a piena potenza.', esempio(4)),
+    tempoIntegrale: par(1800, 's', 'Ogni 30 minuti con 1 K di errore il termine integrale aggiunge quanto il termine proporzionale.', esempio(4)),
     potenzaMinima: par(0.30, '1', 'Sotto il 30 % della nominale l\'inverter non scende: resta al minimo.', esempio(4)),
     // Pausa: errore < −isteresi (stanza oltre il set-point); ripartenza: errore > +isteresi.
     isteresi: par(1, 'K', 'Il compressore si ferma quando la stanza va oltre il set-point di 1 K e riparte quando torna indietro di 1 K dall\'altra parte.', esempio(4)),

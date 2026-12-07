@@ -102,7 +102,7 @@ export function passoFrigorifero(f, { acceso, tStanza, portaAperta }, dt) {
   const qCond = qEvap + potenzaElettrica;
 
   // 4. Bilancio della cella: entra calore dalla stanza (molto di più a porta aperta)
-  const UA = portaAperta ? v(cfg.uaPortaAperta) : v(cfg.uaPortaChiusa);
+  const UA = portaAperta ? v(cfg.uaPortaApertaTotale) : v(cfg.uaPortaChiusa);
   const Tcella = bilancio(f.Tcella, tStanza, UA, v(cfg.capacitaTermica), -qEvap, dt);
 
   return {
@@ -118,10 +118,15 @@ export function passoFrigorifero(f, { acceso, tStanza, portaAperta }, dt) {
 // Split inverter (condizionatore d'estate, pompa di calore d'inverno).
 // Stati: spento → avvio → regime → pausa_termostato → avvio → ...; da ogni stato → spento.
 // Cambiare modalità a split acceso (la valvola a 4 vie inverte il ciclo) riporta in avvio.
-// Potenza = P_nom · limita(K · errore, minimo, 100 %)
+// Regolatore PI: Potenza = P_nom · limita(K · (errore + I / T_i), minimo, 100 %)
 //   errore = T_stanza − set-point d'estate, set-point − T_stanza d'inverno (K):
 //   positivo quando la stanza ha ancora bisogno dello split.
-//   Esempio: estate, stanza 28 °C, set-point 27 °C, K = 0,5 /K → 0,5 · 1 = 50 % di 3500 W = 1750 W.
+//   I   = errore accumulato nel tempo (K·s); T_i = tempo integrale (s).
+//   Il solo termine K · errore lascerebbe la stanza un po' lontana dal set-point (serve un errore
+//   per avere potenza); il termine I / T_i cresce finché quello scarto non sparisce.
+//   Esempio: estate, stanza 28 °C, set-point 27 °C, K = 0,5 /K, I = 0 → 0,5 · 1 = 50 % di 3500 W
+//   = 1750 W; se l'errore di 1 K dura 30 minuti (T_i = 1800 s), I / T_i = 1 K e la potenza sale al 100 %.
+//   Anti-windup: al minimo o al 100 % I smette di crescere.
 // Se anche al minimo la stanza va oltre il set-point (errore < −isteresi) il compressore si ferma
 // (pausa_termostato) e riparte quando errore > +isteresi.
 // P_nom è il calore tolto alla stanza (estate) o portato nella stanza (inverno).
@@ -133,15 +138,34 @@ export function passoFrigorifero(f, { acceso, tStanza, portaAperta }, dt) {
  * @param {object} fluido creaFluido(R32)
  */
 export function creaSplit(cfg, fluido, { modalita = 'estate', Tstanza = v(cfg[modalita].tStanzaIniziale) } = {}) {
-  return { tipo: 'split', cfg, fluido, stato: 'spento', modalita, Tstanza, Tevap: Tstanza, Tcond: Tstanza, tempo: 0 };
+  return { tipo: 'split', cfg, fluido, stato: 'spento', modalita, Tstanza, Tevap: Tstanza, Tcond: Tstanza, integrale: 0, tempo: 0 };
 }
 
 /** Errore del termostato (K): positivo quando la stanza ha ancora bisogno dello split. */
 export const errore = (modalita, Tstanza, setPoint) => (modalita === 'estate' ? Tstanza - setPoint : setPoint - Tstanza);
 
-/** Frazione della potenza nominale chiesta dall'inverter (da minimo a 1). */
-export function frazioneInverter(cfg, err) {
-  return Math.min(Math.max(v(cfg.guadagno) * err, v(cfg.potenzaMinima)), 1);
+/** Richiesta del regolatore PI, prima dei limiti: K · (errore + I / T_i). */
+const richiestaPI = (cfg, err, integrale) => v(cfg.guadagno) * (err + integrale / v(cfg.tempoIntegrale));
+
+/**
+ * Frazione della potenza nominale chiesta dall'inverter (da minimo a 1).
+ * @param {number} err errore del termostato, K
+ * @param {number} integrale errore accumulato I, K·s (0 = solo termine proporzionale)
+ */
+export function frazioneInverter(cfg, err, integrale = 0) {
+  return Math.min(Math.max(richiestaPI(cfg, err, integrale), v(cfg.potenzaMinima)), 1);
+}
+
+/**
+ * Nuovo valore di I con anti-windup: se la potenza è già al limite e l'errore spinge ancora
+ * nella stessa direzione, I non cambia (altrimenti crescerebbe senza effetto e poi
+ * farebbe sbagliare a lungo il regolatore).
+ */
+export function aggiornaIntegrale(cfg, err, integrale, dt) {
+  const u = richiestaPI(cfg, err, integrale);
+  const alMassimo = u >= 1 && err > 0;
+  const alMinimo = u <= v(cfg.potenzaMinima) && err < 0;
+  return alMassimo || alMinimo ? integrale : integrale + err * dt;
 }
 
 /**
@@ -183,7 +207,11 @@ export function passoSplit(s, { acceso, modalita, tEsterna, setPoint }, dt) {
   }
 
   // 3. Potenze
-  const frazione = compressore ? frazioneInverter(cfg, err) : 0;
+  // Regolatore PI: l'errore accumulato riparte da zero quando il compressore era fermo
+  // o quando cambia la modalità (l'errore cambia significato)
+  const integralePrima = s.compressore && modalita === s.modalita ? s.integrale : 0;
+  const integrale = compressore ? aggiornaIntegrale(cfg, err, integralePrima, dt) : 0;
+  const frazione = compressore ? frazioneInverter(cfg, err, integrale) : 0;
   const qStanza = frazione * v(cfg.potenzaNominale); // calore tolto (estate) o portato (inverno)
   const ciclo = compressore ? cicloInFunzione(s.fluido, cfg, Tevap, Tcond) : null;
   const potenzaElettrica = compressore ? qStanza / (estate ? ciclo.copFreddo : ciclo.copCaldo) : 0;
@@ -195,7 +223,7 @@ export function passoSplit(s, { acceso, modalita, tEsterna, setPoint }, dt) {
 
   return {
     ...s, stato, modalita, Tstanza, Tevap, Tcond, tempo: s.tempo + dt,
-    compressore, setPoint: sp, frazione,
+    compressore, setPoint: sp, frazione, integrale,
     pBassa: s.fluido.pSat(Tevap),
     pAlta: s.fluido.pSat(Tcond),
     ciclo, qEvap, qCond, potenzaElettrica,

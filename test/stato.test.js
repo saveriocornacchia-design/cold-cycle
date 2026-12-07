@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { config } from '../js/config.js';
 import { creaFluido } from '../js/fisica/proprieta.js';
 import {
-  creaFrigorifero, passoFrigorifero, creaSplit, passoSplit, frazioneInverter, errore,
+  creaFrigorifero, passoFrigorifero, creaSplit, passoSplit, frazioneInverter, errore, aggiornaIntegrale,
 } from '../js/stato.js';
 
 const leggi = (percorso) => JSON.parse(readFileSync(new URL('../' + percorso, import.meta.url), 'utf8'));
@@ -167,4 +167,48 @@ test('split: spento, le pressioni si uguagliano al lato più freddo', () => {
   const pFreddo = r32.pSat(Math.min(x.Tstanza, ingressi.tEsterna));
   assert.ok(Math.abs(x.pBassa / pFreddo - 1) < 0.005);
   assert.ok(Math.abs(x.pAlta / pFreddo - 1) < 0.005);
+});
+
+test('regolatore PI: il termine integrale aumenta la potenza e rispetta i limiti', () => {
+  const cfg = config.split;
+  const Ti = cfg.tempoIntegrale.valore;
+  // errore 1 K accumulato per T_i secondi: I / T_i = 1 K, quindi 0,5 · (1 + 1) = 100 %
+  assert.equal(frazioneInverter(cfg, 1, Ti), 1);
+  // errore nullo ma I / T_i = 1 K: resta solo il termine integrale, 0,5 · 1 = 50 % (dentro i limiti)
+  assert.equal(frazioneInverter(cfg, 0, Ti), 0.5);
+  assert.equal(frazioneInverter(cfg, 0, -10 * Ti), cfg.potenzaMinima.valore);
+});
+
+test('regolatore PI: anti-windup al 100 % e al minimo', () => {
+  const cfg = config.split;
+  // al 100 % con errore positivo I non cresce
+  assert.equal(aggiornaIntegrale(cfg, 5, 0, 1), 0);
+  // al minimo con errore negativo I non scende
+  assert.equal(aggiornaIntegrale(cfg, -0.5, 0, 1), 0);
+  // dentro i limiti I accumula l'errore: I + errore · dt
+  assert.equal(aggiornaIntegrale(cfg, 1, 0, 10), 10);
+});
+
+test('split inverno: con il regolatore PI la stanza si stabilizza a 20 °C', () => {
+  const cfg = config.split;
+  const modalita = 'inverno';
+  const ingressi = { acceso: true, modalita, tEsterna: cfg.inverno.tEsternaIniziale.valore };
+  let { x } = simula(creaSplit(cfg, r32, { modalita }), passoSplit, ingressi, 3 * ORA, 'split inverno PI');
+  assert.equal(cfg.inverno.setPoint.valore, K0 + 20);
+  for (let t = 0; t < 3 * ORA; t += DT) {
+    x = passoSplit(x, ingressi, DT);
+    assert.equal(x.stato, 'regime');
+    assert.ok(Math.abs(x.Tstanza - cfg.inverno.setPoint.valore) < 0.1, `stanza ${x.Tstanza - K0} °C`);
+  }
+});
+
+test('frigo: con la porta aperta si usa l\'UA totale, non una somma', () => {
+  const cfg = config.frigorifero;
+  // cella ferma (compressore spento) alla temperatura della stanza meno 40 K: il flusso iniziale è UA · 40 K
+  const tStanza = K0 + 22;
+  const x0 = creaFrigorifero(cfg, r600a, { Tcella: tStanza - 40 });
+  const dt = 1;
+  const x1 = passoFrigorifero(x0, { acceso: false, tStanza, portaAperta: true }, dt);
+  const potenza = ((x1.Tcella - x0.Tcella) * cfg.capacitaTermica.valore) / dt; // W entranti
+  assert.ok(Math.abs(potenza / (cfg.uaPortaApertaTotale.valore * 40) - 1) < 0.01);
 });
